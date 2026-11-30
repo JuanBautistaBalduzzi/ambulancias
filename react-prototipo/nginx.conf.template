@@ -17,6 +17,9 @@ server {
         proxy_set_header X-Forwarded-Proto $scheme;
         proxy_buffering off;
         proxy_cache off;
+        proxy_buffer_size 16k;
+        proxy_buffers 8 16k;
+        proxy_busy_buffers_size 32k;
         proxy_read_timeout 86400s;
         proxy_send_timeout 86400s;
         chunked_transfer_encoding on;
