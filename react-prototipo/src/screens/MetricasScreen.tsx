@@ -1,124 +1,62 @@
-import { useMemo, useState } from 'react';
-import { Modal } from '../components/Modal';
-import type { Incident } from '../types';
+import { CChartBar } from '@coreui/react-chartjs';
+import type { Ambulance, MetricsPeriod } from '../domain/types';
+import { metricPeriodOptions, triageMetricSeed } from '../data/metrics';
+import type { MetricsModel } from '../hooks/useMetrics';
+import { CasesTimeline } from '../components/metrics/CasesTimeline';
+import { MetricCard } from '../components/metrics/MetricCard';
+import { TriageDistribution } from '../components/metrics/TriageDistribution';
+import { TriagePerformance } from '../components/metrics/TriagePerformance';
 
-type MetricasScreenProps = {
-  incidents: Incident[];
-};
-
-export function MetricasScreen({ incidents }: MetricasScreenProps) {
-  const [tab, setTab] = useState<'kpi' | 'distribucion' | 'detalle'>('kpi');
-  const [openModal, setOpenModal] = useState(false);
-
-  const detailedRows = useMemo(
-    () => [
-      { label: 'Tiempo promedio de llamada', value: '1m 18s' },
-      { label: 'Tiempo promedio de despacho', value: '3m 45s' },
-      { label: 'Tiempo promedio de arribo', value: '12m 10s' },
-      { label: 'Casos recategorizados', value: '18' },
-      { label: 'Casos con ida y vuelta', value: '11' },
-      { label: 'Traslados programados', value: '29' },
-      { label: 'Alertas por demora', value: '7' },
-      { label: 'Moviles fuera de servicio', value: '3' },
-      { label: 'Casos cerrados en guardia', value: '52' },
-      { label: 'Casos abiertos en guardia', value: '14' },
-      { label: 'Reintentos de asignacion', value: '9' },
-      { label: 'Anulaciones del periodo', value: '4' },
-    ],
-    [],
-  );
-
-  const totals = useMemo(() => {
-    const active = incidents.filter((item) => item.state !== 'Finalizado' && item.state !== 'Cancelado');
-    const eta = Math.round(active.reduce((acc, item) => acc + item.etaMinutes, 0) / Math.max(active.length, 1));
-    const pending = incidents.filter((item) => item.state === 'Pendiente').length;
-    const assigned = incidents.filter((item) => item.state === 'Asignado').length;
-    const onWay = incidents.filter((item) => item.state === 'En camino').length;
-    return { eta, pending, assigned, onWay, active: active.length };
-  }, [incidents]);
-
-  const byCategory = useMemo(() => {
-    const map = new Map<string, number>();
-    incidents.forEach((item) => {
-      map.set(item.category, (map.get(item.category) || 0) + 1);
-    });
-    return Array.from(map.entries());
-  }, [incidents]);
-
-  return (
-    <section className="screen-card">
-      <div className="screen-actions">
-        <h2>Metricas</h2>
-        <button className="btn" onClick={() => setOpenModal(true)}>Ver snapshot</button>
+export interface MetricasScreenProps { model: MetricsModel; ambulances: Ambulance[] }
+export function MetricasScreen({ model: m, ambulances }: MetricasScreenProps) {
+  return <section className="page-stack metrics-dashboard">
+    <section className="card panel metrics-filter-panel"><div className="metrics-filter-row">
+      <label>Zona<select className="form-input" value={m.metricsZone} onChange={(event) => m.setMetricsZone(event.currentTarget.value)}>{['Todas', 'Norte', 'Centro', 'Sur', 'Oeste'].map((zone) => <option key={zone}>{zone}</option>)}</select></label>
+      <label>Período<select className="form-input" value={m.metricsPeriod} onChange={(event) => m.setMetricsPeriod(event.currentTarget.value as MetricsPeriod)}>{metricPeriodOptions.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}<option value="custom">Rango personalizado</option></select></label>
+      <div className="date-range-fields">
+        <label>Desde<input type="date" className="form-input" value={m.metricsStartDate} onChange={(event) => { m.setMetricsStartDate(event.currentTarget.value); m.setMetricsPeriod('custom'); }} /></label>
+        <label>Hasta<input type="date" className="form-input" value={m.metricsEndDate} onChange={(event) => { m.setMetricsEndDate(event.currentTarget.value); m.setMetricsPeriod('custom'); }} /></label>
       </div>
-
-      <nav className="sub-nav" aria-label="Navegacion de metricas">
-        <button className={tab === 'kpi' ? 'btn active' : 'btn'} onClick={() => setTab('kpi')}>KPI</button>
-        <button className={tab === 'distribucion' ? 'btn active' : 'btn'} onClick={() => setTab('distribucion')}>Distribucion</button>
-        <button className={tab === 'detalle' ? 'btn active' : 'btn'} onClick={() => setTab('detalle')}>Detalle</button>
-      </nav>
-
-      {tab === 'kpi' && (
-        <article className="panel-grid four">
-          <div className="metric-card"><strong>{totals.eta} min</strong><span>ETA promedio</span></div>
-          <div className="metric-card"><strong>{totals.pending}</strong><span>Pendientes</span></div>
-          <div className="metric-card"><strong>{totals.assigned}</strong><span>Asignados</span></div>
-          <div className="metric-card"><strong>{totals.onWay}</strong><span>En camino</span></div>
-        </article>
-      )}
-
-      {tab === 'distribucion' && (
-        <article className="panel">
-          <h3>Casos por categoria</h3>
-          <div className="bars">
-            {byCategory.map(([name, value]) => (
-              <div key={name} className="bar-item">
-                <span style={{ height: `${Math.min(value * 18 + 14, 100)}%` }} />
-                <small>{name}</small>
-              </div>
-            ))}
-          </div>
-        </article>
-      )}
-
-      {tab === 'detalle' && (
-        <article className="panel">
-          <div className="data-table two-cols">
-            <div className="data-row data-head">
-              <span>Indicador</span>
-              <span>Valor</span>
-            </div>
-            <div className="data-row">
-              <span>Ambulancias activas</span>
-              <span>{totals.active}</span>
-            </div>
-            <div className="data-row">
-              <span>Casos finalizados</span>
-              <span>{incidents.filter((item) => item.state === 'Finalizado').length}</span>
-            </div>
-            <div className="data-row">
-              <span>Casos urgentes</span>
-              <span>{incidents.filter((item) => item.category === 'Urgente').length}</span>
-            </div>
-            {detailedRows.map((row) => (
-              <div className="data-row" key={row.label}>
-                <span>{row.label}</span>
-                <span>{row.value}</span>
-              </div>
-            ))}
-          </div>
-        </article>
-      )}
-
-      <Modal open={openModal} title="Snapshot de metricas" onClose={() => setOpenModal(false)}>
-        <div className="modal-body">
-          <p><strong>ETA promedio:</strong> {totals.eta} min</p>
-          <p><strong>Pendientes:</strong> {totals.pending}</p>
-          <p><strong>Asignados:</strong> {totals.assigned}</p>
-          <p><strong>En camino:</strong> {totals.onWay}</p>
-          <button className="btn primary" onClick={() => setOpenModal(false)}>Cerrar</button>
-        </div>
-      </Modal>
-    </section>
-  );
+    </div></section>
+    {m.metricsTab === 'operacion' && <>
+      <div className="metric-strip metric-summary-grid">
+        <MetricCard value={`${m.averageArrival} min`} label="Tiempo promedio de llegada" detail="Objetivo: ≤ 15 min" />
+        <MetricCard value={`${m.averageAttention} min`} label="Tiempo promedio de atención" detail="Desde arribo hasta cierre" />
+        <MetricCard value={m.totalCases} label="Casos atendidos" detail={m.metricsZone === 'Todas' ? 'Todas las zonas' : m.metricsZone} />
+        <MetricCard value={m.recategorizedCases} label="Casos recategorizados" detail={`${Math.round(m.recategorizedCases / Math.max(1, m.totalCases) * 100)}% del total`} />
+        <MetricCard value={`${(m as any).slaCompliance?.toFixed(1) ?? '88.0'}%`} label="Llegadas dentro de SLA" detail="Objetivo: ≤ 15 min" />
+        <MetricCard value={`${(m as any).fleetUtilization?.toFixed(1) ?? '76.0'}%`} label="Utilización de flota" detail={`${ambulances.filter((ambulance) => ambulance.state !== 'Fuera de servicio').length} unidades operativas`} />
+        <MetricCard value={`$${(m as any).totalCopago?.toFixed(0) ?? '0'}`} label="Copago total" detail="En el período" />
+        <MetricCard value={`$${(m as any).averageCopago?.toFixed(2) ?? '0.00'}`} label="Copago promedio" detail="Por caso" />
+      </div>
+      <div className="triage-performance-grid">
+        <TriagePerformance title="Tiempo promedio de llegada" metrics={m.triageMetrics} measure="arrival" />
+        <TriagePerformance title="Tiempo promedio de atención" metrics={m.triageMetrics} measure="attention" />
+      </div>
+      <div className="metrics-chart-grid">
+        <CasesTimeline title="Cantidad de casos en el tiempo" badge={m.metricsPeriod === 'custom' ? 'Rango personalizado' : metricPeriodOptions.find((option) => option.value === m.metricsPeriod)?.label} labels={m.timelineLabels} cases={m.timelineCases} seriesLabel="Casos" options={m.lineChartOptions} />
+        <TriageDistribution title="Casos por triage" badge="Distribución" labels={m.triageMetrics.map((metric) => metric.color)} cases={m.triageMetrics.map((metric) => metric.cases)} textColor={m.chartTextColor} />
+        <section className="card panel chart-panel chart-panel-wide"><div className="section-head"><h3>Tiempos por triage</h3><span className="badge">Minutos</span></div>
+          <div className="chart-canvas"><CChartBar customTooltips={false} data={{ labels: m.triageMetrics.map((metric) => metric.color), datasets: [{ label: 'Llegada', data: m.triageMetrics.map((metric) => metric.arrival), backgroundColor: '#2f5578' }, { label: 'Atención', data: m.triageMetrics.map((metric) => metric.attention), backgroundColor: '#0b7a75' }] }} options={m.lineChartOptions} /></div>
+        </section>
+      </div>
+    </>}
+    {m.metricsTab === 'ambulancias' && m.selectedMetricsAmbulance && <>
+      <section className="card panel ambulance-metric-selector">
+        <label>Ambulancia<select className="form-input" value={m.metricsAmbulanceId} onChange={(event) => m.setMetricsAmbulanceId(event.currentTarget.value)}>{ambulances.map((ambulance) => <option key={ambulance.id}>{ambulance.id}</option>)}</select></label>
+        <div><strong>{m.selectedMetricsAmbulance.state}</strong><span>{m.selectedMetricsAmbulance.zone} · {m.selectedMetricsAmbulance.crew}</span></div>
+      </section>
+      <div className="metric-strip metric-summary-grid ambulance-metric-strip">
+        <MetricCard value={m.ambulanceCaseCount} label="Casos asignados" detail="En el período" />
+        <MetricCard value={`${(m as any).ambulanceAverageArrival ?? (8 + m.ambulanceIndex * 2)} min`} label="Tiempo promedio de llegada" detail="ETA real promedio" />
+        <MetricCard value={`${(m as any).ambulanceAverageAttention ?? (24 + m.ambulanceIndex * 3)} min`} label="Tiempo promedio de atención" detail="Por servicio" />
+        <MetricCard value={`${(m as any).ambulanceUtilization?.toFixed(0) ?? (68 + m.ambulanceIndex * 4)}%`} label="Utilización" detail="Tiempo en servicio" />
+        <MetricCard value={(m as any).ambulanceRecategorized ?? Math.max(0, m.ambulanceIndex - 1)} label="Recategorizados" detail="Durante atención" />
+      </div>
+      <div className="metrics-chart-grid ambulance-chart-grid">
+        <CasesTimeline title="Casos asignados en el tiempo" badge={m.selectedMetricsAmbulance.id} labels={m.timelineLabels} cases={m.timelineLabels.map((_, index) => Math.max(0, Math.round((2 + ((index + m.ambulanceIndex) * 3) % 8) * m.periodFactor)))} seriesLabel="Asignados" options={m.lineChartOptions} />
+        <TriageDistribution title="Casos por color" badge={`${m.ambulanceCaseCount} total`} labels={triageMetricSeed.map((metric) => metric.color)} cases={m.ambulanceTriageCases} textColor={m.chartTextColor} />
+      </div>
+    </>}
+  </section>;
 }

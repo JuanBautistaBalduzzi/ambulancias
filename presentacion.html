@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Figma de Operacion | Sistema de Ambulancias</title>
+    <title>Propuesta de producto | Sistema de Ambulancias</title>
     <style>
         :root {
             --bg: #f4efe6;
@@ -746,14 +746,16 @@
     <div class="shell">
         <header class="topbar">
             <div class="brand">
-                <h1>Figma operativo para ambulancias</h1>
-                <p>Una maqueta de producto con 4 pantallas: carga de servicio, operador, métricas y facturación.</p>
+                <h1>Sistema de ambulancias · propuesta de implementación</h1>
+                <p>Backend, web y app móvil · 3 meses de desarrollo + 1 mes de puesta en marcha controlada.</p>
             </div>
             <nav class="chips" aria-label="Navegación de secciones">
-                <a class="chip active" href="#carga">Carga</a>
+                <a class="chip active" href="#propuesta">Propuesta y pagos</a>
+                <a class="chip" href="#carga">Carga</a>
                 <a class="chip" href="#operador">Operador</a>
                 <a class="chip" href="#metricas">Metricas</a>
                 <a class="chip" href="#facturacion">Facturacion</a>
+                <a class="chip" href="#mantenimiento">Mantenimiento</a>
             </nav>
         </header>
 
@@ -774,25 +776,112 @@
             </div>
             <div class="hero-stats">
                 <div class="mini-card">
-                    <strong>4 pantallas</strong>
-                    <span>Un flujo claro para tomar el caso y llevarlo hasta la liquidacion.</span>
+                    <strong>USD 6.500 final</strong>
+                    <span>Backend + frontend web + app móvil, pruebas y puesta en marcha.</span>
                 </div>
                 <div class="mini-card">
-                    <strong>1 sola vista</strong>
-                    <span>Formato tipo board/Figma para revisar con negocio y operacion.</span>
+                    <strong>USD 7.000 con AFIP/ARCA</strong>
+                    <span>Incluye integración fiscal estándar por un adicional de USD 500.</span>
                 </div>
                 <div class="mini-card">
-                    <strong>Roles separados</strong>
-                    <span>Ingreso, despacho, seguimiento y administracion financiera.</span>
+                    <strong>4 meses</strong>
+                    <span>3 de desarrollo y el cuarto de pruebas, prendida controlada y estabilización.</span>
                 </div>
                 <div class="mini-card">
-                    <strong>Editable</strong>
-                    <span>La categorizacion puede cambiar con motivo y descripcion del cambio.</span>
+                    <strong>Sin adelanto</strong>
+                    <span>Pagos al aceptar cada módulo mensual, con saldo al cierre del cuarto mes.</span>
                 </div>
             </div>
         </section>
 
         <main class="board">
+            <section class="frame" id="propuesta">
+                <div class="frame-head">
+                    <div class="frame-title">
+                        <span class="eyebrow">Calendario y facilidad de pago</span>
+                        <h3>Una entrega por mes. Se paga después de aceptarla.</h3>
+                        <p>Precio final de desarrollo: USD 6.500 base o USD 7.000 con AFIP/ARCA. Cuatro pagos iguales de USD 1.625; con integración fiscal validada, el último es de USD 2.125. Sin anticipo ni cobros al iniciar los módulos. Cada pago vence a 10 días corridos desde la aceptación de la entrega.</p>
+                    </div>
+                    <a class="frame-badge" href="gantt-proyecto.html">Ver calendario y alcance completo →</a>
+                </div>
+                <div class="grid-4">
+                    <article class="panel">
+                        <span class="label">Mes 1 · Base y carga</span>
+                        <h4>USD 1.625 al cierre</h4>
+                        <p class="subtle">Backend, base de datos, roles, pacientes y carga web de servicios. Se acepta al verificar creación, edición, persistencia y permisos.</p>
+                    </article>
+                    <article class="panel">
+                        <span class="label">Mes 2 · Operación</span>
+                        <h4>USD 1.625 al cierre</h4>
+                        <p class="subtle">Despacho, flota, mapa y app móvil piloto. Se acepta al asignar un caso desde la web y actualizar sus estados desde el móvil.</p>
+                    </article>
+                    <article class="panel">
+                        <span class="label">Mes 3 · Administración</span>
+                        <h4>USD 1.625 al cierre</h4>
+                        <p class="subtle">Métricas, tarifas, liquidaciones, exportación y móvil integrado. Versión candidata del flujo completo; AFIP/ARCA en homologación si se contrata.</p>
+                    </article>
+                    <article class="panel">
+                        <span class="label">Mes 4 · Prendida controlada</span>
+                        <h4>USD 1.625 al cierre</h4>
+                        <p class="subtle">Pruebas con usuarios, capacitación, piloto acotado, correcciones y expansión gradual. Transferencia final y saldo contra aceptación.</p>
+                        <p class="subtle"><strong>Con AFIP/ARCA validada: USD 2.125.</strong></p>
+                    </article>
+                </div>
+                <div class="grid-2" style="margin-top:14px">
+                    <div class="callout">
+                        <strong>Mes 4 dedicado a validar la operación</strong>
+                        <p>Primera semana: pruebas y capacitación. Segunda: piloto con flota acotada y circuito actual como respaldo. Tercera: correcciones y ampliación gradual. Cuarta: aceptación final, documentación y cierre. Las pruebas también acompañan cada módulo desde el mes 1.</p>
+                    </div>
+                    <div class="callout">
+                        <strong>Alcance definido, sin promesas abiertas</strong>
+                        <p>Una organización, app móvil de tripulación conectada a internet y facturación interna. AFIP/ARCA opcional para un CUIT y un punto de venta. Hosting, cuentas de tiendas y servicios de terceros a cargo del cliente. GPS continuo, modo offline e integraciones adicionales no incluidos.</p>
+                    </div>
+                    <div class="callout">
+                        <strong>Condiciones de entrega</strong>
+                        <p>Meses contados desde el inicio acordado, alcance cerrado y desarrollo web/backend/móvil coordinado en paralelo. Revisión semanal del cliente y 5 días hábiles para probar cada entrega. Defectos bloqueantes se corrigen antes del cobro; cambios nuevos se cotizan aparte.</p>
+                    </div>
+                    <div class="callout">
+                        <strong>Prototipo actual y desarrollo pendiente</strong>
+                        <p>Las pantallas siguientes son una maqueta con datos ilustrativos, no un sistema productivo ni tarifas de desarrollo. Backend, app móvil y conexión fiscal se construirán en este plan. La publicación en tiendas depende de sus aprobaciones; el piloto no depende de una publicación pública.</p>
+                    </div>
+                </div>
+                <p class="subtle">Si una habilitación externa retrasa AFIP/ARCA, se cierra el sistema base y el adicional de USD 500 queda pendiente hasta aceptar la integración. Incluye 30 días de garantía correctiva desde la aceptación final; mantenimiento posterior se acuerda aparte.</p>
+            </section>
+            <section class="frame" id="mantenimiento">
+                <div class="frame-head">
+                    <div class="frame-title">
+                        <span class="eyebrow">Opciones mensuales · posteriores a la garantía</span>
+                        <h3>Mantenimiento a medida de la operación</h3>
+                        <p>Planes opcionales desde USD 300 por mes. Incluyen atención de incidencias, actualizaciones y horas asignadas a mejoras pequeñas. Valores en USD, más impuestos aplicables.</p>
+                    </div>
+                    <div class="frame-badge">Lunes a viernes · 9 a 18 h · Argentina</div>
+                </div>
+                <div class="grid-3">
+                    <article class="panel">
+                        <span class="label">Esencial</span>
+                        <h4>USD 300 / mes</h4>
+                        <p class="subtle"><strong>Primera respuesta:</strong> crítico 8 h hábiles · alto 2 días hábiles · normal 3 días hábiles.</p>
+                        <ul><li>Hasta 3 h/mes para soporte y corrección de incidencias reproducibles.</li><li>Revisión mensual de dependencias y actualizaciones de seguridad compatibles.</li><li>2 h/mes para mejoras pequeñas.</li><li>Resumen mensual de tickets y cambios.</li></ul>
+                    </article>
+                    <article class="panel">
+                        <span class="label">Continuidad</span>
+                        <h4>USD 500 / mes</h4>
+                        <p class="subtle"><strong>Primera respuesta:</strong> crítico 4 h hábiles · alto 1 día hábil · normal 2 días hábiles.</p>
+                        <ul><li>Hasta 5 h/mes para soporte y corrección de incidencias reproducibles.</li><li>Revisión de dependencias y vulnerabilidades; priorización y parches compatibles.</li><li>3 h/mes para mejoras pequeñas.</li><li>Informe de incidencias y recomendaciones.</li></ul>
+                    </article>
+                    <article class="panel">
+                        <span class="label">Prioridad</span>
+                        <h4>USD 700 / mes</h4>
+                        <p class="subtle"><strong>Primera respuesta:</strong> crítico 2 h hábiles · alto 4 h hábiles · normal 1 día hábil.</p>
+                        <ul><li>Hasta 8 h/mes para soporte y corrección de incidencias reproducibles.</li><li>Revisión de dependencias y vulnerabilidades, con plan prioritario para hallazgos críticos/altos.</li><li>5 h/mes para mejoras pequeñas.</li><li>Informe mensual y reunión de seguimiento de hasta 1 h.</li></ul>
+                    </article>
+                </div>
+                <div class="callout" style="margin-top:14px">
+                    <strong>Cómo funciona el tiempo de respuesta</strong>
+                    <p>Los plazos indican cuándo se acusa recibo, clasifica el problema y comunica el siguiente paso; no son una promesa de resolución dentro de ese plazo. “Crítico” significa indisponibilidad de producción o despacho detenido; “alto”, una función importante degradada sin alternativa razonable. Atención en días hábiles de Argentina, no incluye guardia 24/7. Las horas de soporte y de mejoras son separadas y no se acumulan. Una mejora pequeña se estima en hasta 8 horas; nuevos módulos, integraciones, hosting/licencias, correcciones por cambios externos y trabajo fuera de horario se cotizan aparte. Las actualizaciones se aplican tras verificar compatibilidad y respaldos. Los planes empiezan al terminar los 30 días de garantía incluidos.</p>
+                </div>
+                <p class="subtle">Ver detalle de alcance, límites y condiciones en <a href="gantt-proyecto.html#mantenimiento">la propuesta de mantenimiento</a>.</p>
+            </section>
             <section class="frame" id="carga">
                 <div class="frame-head">
                     <div class="frame-title">
@@ -1054,7 +1143,8 @@
         </main>
 
         <footer class="footer">
-            Maqueta tipo Figma para ambulancias: carga de servicio, despacho, metricas y facturacion.
+            Propuesta: USD 6.500 base / USD 7.000 con AFIP–ARCA · sin adelanto · 3 meses de desarrollo + 1 de prendida controlada.
+            <a href="gantt-proyecto.html">Calendario, pagos y condiciones completos</a>.
         </footer>
     </div>
 

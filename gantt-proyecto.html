@@ -3,464 +3,151 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Timeline del Proyecto - Sistema Ambulancias</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap"
-      rel="stylesheet"
-    />
+    <title>Propuesta y calendario | Sistema de Ambulancias</title>
     <style>
-      :root {
-        --bg: #0f1727;
-        --bg-2: #17243c;
-        --surface: #1f3050;
-        --line: #2f466f;
-        --text: #f2f7ff;
-        --muted: #b9c6de;
-        --front: #3ec9a7;
-        --back: #5cb4ff;
-        --deliver: #ffb85e;
-        --risk: #ff7b7b;
-      }
-
-      * {
-        box-sizing: border-box;
-      }
-
-      body {
-        margin: 0;
-        font-family: "Space Grotesk", sans-serif;
-        color: var(--text);
-        background:
-          radial-gradient(circle at 12% 8%, rgba(62, 201, 167, 0.18), transparent 24%),
-          radial-gradient(circle at 90% 14%, rgba(92, 180, 255, 0.18), transparent 22%),
-          linear-gradient(160deg, var(--bg) 0%, #0b111e 55%, #121f35 100%);
-        min-height: 100vh;
-        padding: 32px 20px;
-      }
-
-      .board {
-        width: min(1220px, 100%);
-        margin: 0 auto;
-        background: linear-gradient(180deg, rgba(31, 48, 80, 0.8), rgba(18, 29, 49, 0.92));
-        border: 1px solid var(--line);
-        border-radius: 22px;
-        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
-        overflow: hidden;
-      }
-
-      .header {
-        padding: 28px;
-        border-bottom: 1px solid var(--line);
-        display: grid;
-        gap: 12px;
-      }
-
-      .eyebrow {
-        font-family: "IBM Plex Mono", monospace;
-        font-size: 12px;
-        color: var(--muted);
-        letter-spacing: 0.12em;
-        text-transform: uppercase;
-      }
-
-      h1 {
-        margin: 0;
-        font-size: clamp(24px, 3vw, 36px);
-        letter-spacing: -0.02em;
-      }
-
-      .subtitle {
-        margin: 0;
-        color: var(--muted);
-        line-height: 1.5;
-        max-width: 78ch;
-      }
-
-      .legend {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 10px;
-        margin-top: 6px;
-      }
-
-      .chip {
-        display: inline-flex;
-        align-items: center;
-        gap: 8px;
-        border: 1px solid var(--line);
-        border-radius: 999px;
-        padding: 6px 12px;
-        font-size: 13px;
-      }
-
-      .dot {
-        width: 10px;
-        height: 10px;
-        border-radius: 50%;
-      }
-
-      .dot.front { background: var(--front); }
-      .dot.back { background: var(--back); }
-      .dot.deliver { background: var(--deliver); }
-      .dot.risk { background: var(--risk); }
-
-      .timeline {
-        padding: 18px;
-      }
-
-      .weeks {
-        display: grid;
-        grid-template-columns: 270px repeat(14, minmax(40px, 1fr));
-        align-items: center;
-        border: 1px solid var(--line);
-        border-radius: 14px;
-        overflow: hidden;
-      }
-
-      .weeks > div {
-        padding: 10px 8px;
-        border-right: 1px solid var(--line);
-        background: rgba(255, 255, 255, 0.02);
-        font-family: "IBM Plex Mono", monospace;
-        font-size: 12px;
-        color: var(--muted);
-        text-align: center;
-      }
-
-      .weeks > div:first-child {
-        text-align: left;
-        padding-left: 14px;
-      }
-
-      .row {
-        margin-top: 8px;
-        display: grid;
-        grid-template-columns: 270px repeat(14, minmax(40px, 1fr));
-        align-items: center;
-        border: 1px solid var(--line);
-        border-radius: 14px;
-        overflow: hidden;
-        background: rgba(11, 18, 31, 0.45);
-      }
-
-      .module {
-        padding: 12px 14px;
-        border-right: 1px solid var(--line);
-        display: grid;
-        gap: 4px;
-      }
-
-      .module strong {
-        font-size: 14px;
-      }
-
-      .module span {
-        font-size: 12px;
-        color: var(--muted);
-      }
-
-      .slot {
-        height: 52px;
-        border-right: 1px solid rgba(47, 70, 111, 0.45);
-        position: relative;
-      }
-
-      .bar {
-        position: absolute;
-        inset: 9px 4px;
-        border-radius: 10px;
-        display: grid;
-        place-items: center;
-        font-size: 11px;
-        font-weight: 600;
-        color: #08111e;
-      }
-
-      .bar.front { background: linear-gradient(90deg, #37d7b1, #76ffd8); }
-      .bar.back { background: linear-gradient(90deg, #63beff, #96dcff); }
-      .bar.deliver { background: linear-gradient(90deg, #ffbf68, #ffe29c); }
-      .bar.risk { background: linear-gradient(90deg, #ff8484, #ffb2b2); }
-
-      .milestones {
-        padding: 22px 18px 26px;
-        border-top: 1px solid var(--line);
-        display: grid;
-        gap: 12px;
-      }
-
-      .milestones h2 {
-        margin: 0;
-        font-size: 20px;
-      }
-
-      .deliverables {
-        display: grid;
-        grid-template-columns: repeat(4, minmax(180px, 1fr));
-        gap: 10px;
-      }
-
-      .deliverable {
-        border: 1px solid var(--line);
-        border-radius: 14px;
-        padding: 12px;
-        background: rgba(255, 255, 255, 0.03);
-      }
-
-      .deliverable strong {
-        display: block;
-        font-size: 14px;
-      }
-
-      .deliverable span {
-        display: block;
-        margin-top: 4px;
-        color: var(--muted);
-        font-size: 12px;
-      }
-
-      .commercial {
-        padding: 22px 18px 28px;
-        border-top: 1px solid var(--line);
-        display: grid;
-        gap: 12px;
-      }
-
-      .commercial h2 {
-        margin: 0;
-        font-size: 20px;
-      }
-
-      .pricing-grid {
-        display: grid;
-        grid-template-columns: repeat(3, minmax(180px, 1fr));
-        gap: 10px;
-      }
-
-      .price-card {
-        border: 1px solid var(--line);
-        border-radius: 14px;
-        padding: 12px;
-        background: rgba(255, 255, 255, 0.03);
-        display: grid;
-        gap: 6px;
-      }
-
-      .price-card strong {
-        font-size: 14px;
-      }
-
-      .price-card .amount {
-        font-family: "IBM Plex Mono", monospace;
-        font-size: 17px;
-        color: #fff1bf;
-      }
-
-      .price-card span,
-      .price-card li {
-        color: var(--muted);
-        font-size: 12px;
-      }
-
-      .price-card ul {
-        margin: 2px 0 0;
-        padding-left: 18px;
-      }
-
-      @media (max-width: 980px) {
-        .timeline {
-          overflow-x: auto;
-        }
-
-        .weeks,
-        .row {
-          min-width: 980px;
-        }
-
-        .deliverables {
-          grid-template-columns: 1fr 1fr;
-        }
-
-        .pricing-grid {
-          grid-template-columns: 1fr;
-        }
-      }
-
-      @media (max-width: 640px) {
-        body {
-          padding: 16px 10px;
-        }
-
-        .header,
-        .timeline,
-        .milestones,
-        .commercial {
-          padding-left: 12px;
-          padding-right: 12px;
-        }
-
-        .deliverables {
-          grid-template-columns: 1fr;
-        }
-      }
+      :root { --bg:#0f1727; --surface:#17243c; --line:#304568; --text:#f2f7ff; --muted:#bbc8df; --front:#3ec9a7; --back:#5cb4ff; --mobile:#c5a0ff; --deliver:#ffcc80; }
+      * { box-sizing:border-box; }
+      body { margin:0; padding:32px 20px; font-family:"Avenir Next","Segoe UI",sans-serif; color:var(--text); background:radial-gradient(circle at 10% 0%,#163c47,transparent 40%),var(--bg); line-height:1.55; }
+      .board { max-width:1240px; margin:auto; border:1px solid var(--line); border-radius:24px; overflow:hidden; background:var(--surface); }
+      header, section, footer { padding:28px; }
+      section, footer { border-top:1px solid var(--line); }
+      .eyebrow { color:var(--front); text-transform:uppercase; letter-spacing:.14em; font-size:12px; font-weight:700; }
+      h1 { font-size:clamp(28px,4vw,44px); letter-spacing:-.04em; line-height:1.15; margin:12px 0; }
+      h2 { margin:0 0 16px; font-size:23px; }
+      h3 { margin:0 0 8px; font-size:17px; }
+      p { margin:8px 0; }
+      .muted, .subtitle, small { color:var(--muted); }
+      a { color:var(--front); text-underline-offset:4px; }
+      .chips { display:flex; flex-wrap:wrap; gap:10px; margin-top:20px; }
+      .chip { border:1px solid var(--line); border-radius:999px; padding:7px 13px; font-size:13px; }
+      .prices, .scope { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; }
+      .card { border:1px solid var(--line); border-radius:16px; padding:20px; background:rgba(255,255,255,.035); }
+      .amount { display:block; color:var(--deliver); font-size:36px; font-weight:700; letter-spacing:-.04em; margin:6px 0; }
+      .milestones { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; }
+      .month { color:var(--front); font-size:12px; text-transform:uppercase; font-weight:700; letter-spacing:.07em; }
+      .payment { font-size:24px; color:var(--deliver); font-weight:700; margin-top:14px; }
+      .maintenance-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; }
+      .maintenance-card { border:1px solid var(--line); border-radius:16px; padding:18px; background:rgba(255,255,255,.035); }
+      .maintenance-price { display:block; color:var(--deliver); font-size:28px; font-weight:700; margin:8px 0; }
+      .maintenance-card ul { padding-left:18px; color:var(--muted); font-size:13px; }
+      .maintenance-card li { margin:6px 0; }
+      ul { padding-left:20px; margin:10px 0; }
+      li { margin:6px 0; }
+      .notice { padding:16px 18px; margin-top:18px; border-left:3px solid var(--deliver); background:rgba(255,204,128,.07); border-radius:0 10px 10px 0; }
+      .scroll { overflow-x:auto; }
+      table { width:100%; border-collapse:collapse; font-size:14px; }
+      th, td { text-align:left; padding:14px 12px; border-bottom:1px solid var(--line); vertical-align:top; }
+      th { color:var(--muted); font-size:12px; text-transform:uppercase; letter-spacing:.04em; }
+      .payments { min-width:740px; }
+      .payments td:nth-last-child(-n+2), .payments th:nth-last-child(-n+2) { text-align:right; white-space:nowrap; }
+      tfoot { font-weight:700; color:var(--deliver); }
+      .gantt { min-width:980px; table-layout:fixed; }
+      .gantt th:first-child { width:270px; }
+      .gantt th { text-align:center; }
+      .gantt td { padding:10px 6px; }
+      .gantt td:first-child { padding-left:12px; }
+      .gantt small { display:block; }
+      .bar { display:block; padding:8px 4px; border-radius:8px; text-align:center; font-size:12px; font-weight:700; color:#0f1727; }
+      .front { background:var(--front); } .back { background:var(--back); } .mobile { background:var(--mobile); } .deliver { background:var(--deliver); }
+      footer { color:var(--muted); font-size:13px; }
+      @media(max-width:900px) { .milestones,.maintenance-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+      @media(max-width:600px) { body { padding:12px; } header,section,footer { padding:20px; } .prices,.scope,.milestones,.maintenance-grid { grid-template-columns:1fr; } .amount { font-size:32px; } }
+      @media print { body { background:white; color:#17243c; padding:0; font-size:11px; } .board { border:none; background:white; } :root { --text:#17243c; --muted:#46546b; --line:#ccd4df; --front:#087567; --deliver:#936000; } header,section,footer { padding:16px; } .card,.maintenance-card { break-inside:avoid; } .scroll { overflow:visible; } .gantt,.payments { min-width:0; font-size:10px; } .gantt th:first-child { width:180px; } .gantt .bar { color:white; font-size:9px; } .gantt .front { background:#087567; } .gantt .back { background:#2868a5; } .gantt .mobile { background:#7955a9; } .gantt .deliver { background:#936000; } a { color:#087567; } }
     </style>
   </head>
   <body>
-    <div class="board">
-      <section class="header">
-        <div class="eyebrow">Roadmap ejecutivo</div>
-        <h1>Sistema de Ambulancias - Timeline de Desarrollo</h1>
-        <p class="subtitle">
-          Vista tipo Gantt de 14 semanas con modulos de Frontend y Backend, app mobile,
-          integracion AFIP y entregables parciales para presentar al cliente.
-        </p>
-        <div class="legend">
-          <span class="chip"><span class="dot front"></span>Frontend</span>
-          <span class="chip"><span class="dot back"></span>Backend</span>
-          <span class="chip"><span class="dot deliver"></span>Entregable</span>
-          <span class="chip"><span class="dot risk"></span>Buffer / riesgos</span>
+    <main class="board">
+      <header>
+        <div class="eyebrow">Propuesta de implementación · precio cerrado</div>
+        <h1>Del prototipo a la operación<br />en 4 meses</h1>
+        <p class="subtitle">3 meses de desarrollo de backend, sistema web y app móvil. El cuarto mes se dedica a pruebas con usuarios, puesta en marcha controlada y estabilización. Una entrega verificable por mes, sin adelanto y con saldo al cierre.</p>
+        <div class="chips">
+          <span class="chip">Backend + frontend + app móvil</span>
+          <span class="chip">Sin anticipo</span>
+          <span class="chip">Pago contra aceptación de cada módulo</span>
+          <span class="chip">Mes 4: operación controlada</span>
+        </div>
+        <p style="margin-top:20px"><a href="presentacion.html">Ver presentación y pantallas del producto →</a></p>
+      </header>
+
+      <section aria-labelledby="precio">
+        <h2 id="precio">Inversión final de desarrollo</h2>
+        <div class="prices">
+          <article class="card"><h3>Sistema completo base</h3><strong class="amount">USD 6.500</strong><p>Backend, frontend web, app móvil operativa, métricas, facturación interna, pruebas y puesta en marcha.</p><small>Incluye los cuatro meses del calendario. Sin integración fiscal electrónica.</small></article>
+          <article class="card"><h3>Sistema + integración AFIP / ARCA</h3><strong class="amount">USD 7.000</strong><p>Todo el alcance base más facturación electrónica estándar con autorización CAE y registro de resultados.</p><small>Adicional cerrado de USD 500, pagadero al cierre del mes 4 contra validación de la integración.</small></article>
+        </div>
+        <div class="notice">Los importes son el precio final del desarrollo acordado, no rangos de negociación. Los gastos de terceros y servicios recurrentes se detallan aparte y no incrementan estos honorarios.</div>
+      </section>
+
+      <section aria-labelledby="entregas">
+        <h2 id="entregas">Un módulo entregado por mes</h2>
+        <div class="milestones">
+          <article class="card"><div class="month">Mes 1 · Base y carga</div><h3>Ingreso de servicios</h3><p>API, base de datos, acceso por roles, pacientes, carga de casos y traslados programados conectados al frontend.</p><small>Aceptación: crear, consultar y editar un servicio; comprobar persistencia y permisos en un entorno de prueba.</small><div class="payment">USD 1.625</div></article>
+          <article class="card"><div class="month">Mes 2 · Operación</div><h3>Despacho + móvil piloto</h3><p>Panel del operador, flota, asignación manual asistida, mapa y trazabilidad de estados. Primera app móvil conectada a la API.</p><small>Aceptación: asignar un caso desde la web, recibirlo en el móvil y actualizar su estado en ambas interfaces.</small><div class="payment">USD 1.625</div></article>
+          <article class="card"><div class="month">Mes 3 · Administración</div><h3>Métricas y facturación</h3><p>Indicadores, filtros, catálogo de tarifas, liquidaciones, exportaciones y app móvil completa dentro del alcance acordado. AFIP/ARCA en homologación si se contrata.</p><small>Aceptación: cerrar un servicio desde el móvil, verlo en métricas y generar su liquidación. Versión candidata integrada para el piloto.</small><div class="payment">USD 1.625</div></article>
+          <article class="card"><div class="month">Mes 4 · Prendida controlada</div><h3>Validación y salida</h3><p>Pruebas con usuarios y dispositivos, capacitación, piloto con una flota acotada, correcciones y ampliación gradual de uso.</p><small>Aceptación: recorrido completo aprobado, sin fallos críticos pendientes, respaldo/restauración verificados y entrega de código y documentación.</small><div class="payment">USD 1.625</div><small>Con AFIP/ARCA validada: USD 2.125.</small></article>
         </div>
       </section>
 
-      <section class="timeline">
-        <div class="weeks">
-          <div>Modulo / Semana</div>
-          <div>S1</div><div>S2</div><div>S3</div><div>S4</div><div>S5</div><div>S6</div><div>S7</div>
-          <div>S8</div><div>S9</div><div>S10</div><div>S11</div><div>S12</div><div>S13</div><div>S14</div>
+      <section aria-labelledby="calendario">
+        <h2 id="calendario">Calendario de ejecución</h2>
+        <p class="muted">Meses relativos a la fecha de inicio acordada. Cada mes contempla aproximadamente 4 semanas de trabajo; las semanas indicadas son ventanas orientativas, no fechas fijas. Revisión semanal y demostración de aceptación al cierre de cada mes.</p>
+        <div class="scroll">
+          <table class="gantt" aria-label="Cronograma de desarrollo por mes">
+            <thead><tr><th scope="col">Frente de trabajo</th><th scope="col">Mes 1 · S1–4</th><th scope="col">Mes 2 · S5–8</th><th scope="col">Mes 3 · S9–12</th><th scope="col">Mes 4 · S13–16</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Backend y datos</strong><small>API, roles, persistencia, auditoría</small></td><td><span class="bar back">Base + casos</span></td><td><span class="bar back">Despacho + estados</span></td><td><span class="bar back">Métricas + facturación</span></td><td><span class="bar deliver">Seguridad + respaldos</span></td></tr>
+              <tr><td><strong>Frontend web</strong><small>Prototipo conectado a datos reales</small></td><td><span class="bar front">Acceso + carga</span></td><td><span class="bar front">Operador + mapa</span></td><td><span class="bar front">Métricas + liquidaciones</span></td><td><span class="bar deliver">Ajustes de uso</span></td></tr>
+              <tr><td><strong>App móvil operativa</strong><small>Una base multiplataforma</small></td><td><span class="bar mobile">Definición de flujo</span></td><td><span class="bar mobile">Login + casos + estados</span></td><td><span class="bar mobile">Cierre + versión candidata</span></td><td><span class="bar deliver">Piloto en dispositivos</span></td></tr>
+              <tr><td><strong>AFIP / ARCA · opcional</strong><small>Un CUIT y un punto de venta</small></td><td>Definición fiscal</td><td>Credenciales y certificados</td><td><span class="bar back">Integración + homologación</span></td><td><span class="bar deliver">Validación en producción</span></td></tr>
+              <tr><td><strong>Pruebas e integración</strong><small>Continuas desde el primer módulo</small></td><td><span class="bar deliver">Carga + permisos</span></td><td><span class="bar deliver">Web ↔ móvil</span></td><td><span class="bar deliver">Recorrido completo</span></td><td><span class="bar deliver">UAT + correcciones</span></td></tr>
+              <tr><td><strong>Puesta en marcha</strong><small>Sin reemplazo abrupto de la operación</small></td><td>Entorno de prueba</td><td>Demos operativas</td><td>Preparación y capacitación</td><td><span class="bar deliver">Piloto → expansión → cierre</span></td></tr>
+            </tbody>
+          </table>
         </div>
-
-        <div class="row">
-          <div class="module"><strong>FE-01 Base UI + Ruteo</strong><span>Design system, layouts, dark mode</span></div>
-          <div class="slot"><div class="bar front">FE</div></div><div class="slot"><div class="bar front">FE</div></div><div class="slot"><div class="bar front">FE</div></div><div class="slot"></div><div class="slot"></div><div class="slot"></div><div class="slot"></div><div class="slot"></div><div class="slot"></div><div class="slot"></div><div class="slot"></div><div class="slot"></div><div class="slot"></div><div class="slot"></div>
-        </div>
-
-        <div class="row">
-          <div class="module"><strong>FE-02 Carga de casos</strong><span>Wizard, validaciones, estado local</span></div>
-          <div class="slot"></div><div class="slot"></div><div class="slot"><div class="bar front">FE</div></div><div class="slot"><div class="bar front">FE</div></div><div class="slot"><div class="bar front">FE</div></div><div class="slot"></div><div class="slot"></div><div class="slot"></div><div class="slot"></div><div class="slot"></div><div class="slot"></div><div class="slot"></div><div class="slot"></div><div class="slot"></div>
-        </div>
-
-        <div class="row">
-          <div class="module"><strong>FE-03 Operador + mapa</strong><span>Tabla incidentes, sidebar flota, asignacion</span></div>
-          <div class="slot"></div><div class="slot"></div><div class="slot"></div><div class="slot"><div class="bar front">FE</div></div><div class="slot"><div class="bar front">FE</div></div><div class="slot"><div class="bar front">FE</div></div><div class="slot"></div><div class="slot"></div><div class="slot"></div><div class="slot"></div><div class="slot"></div><div class="slot"></div><div class="slot"></div><div class="slot"></div>
-        </div>
-
-        <div class="row">
-          <div class="module"><strong>FE-04 Metricas + Facturacion</strong><span>KPIs, historicos, catalogo</span></div>
-          <div class="slot"></div><div class="slot"></div><div class="slot"></div><div class="slot"></div><div class="slot"></div><div class="slot"><div class="bar front">FE</div></div><div class="slot"><div class="bar front">FE</div></div><div class="slot"><div class="bar front">FE</div></div><div class="slot"></div><div class="slot"></div><div class="slot"></div><div class="slot"></div><div class="slot"></div><div class="slot"></div>
-        </div>
-
-        <div class="row">
-          <div class="module"><strong>BE-01 Arquitectura API</strong><span>DB schema, auth, base endpoints</span></div>
-          <div class="slot"><div class="bar back">BE</div></div><div class="slot"><div class="bar back">BE</div></div><div class="slot"><div class="bar back">BE</div></div><div class="slot"></div><div class="slot"></div><div class="slot"></div><div class="slot"></div><div class="slot"></div><div class="slot"></div><div class="slot"></div><div class="slot"></div><div class="slot"></div><div class="slot"></div><div class="slot"></div>
-        </div>
-
-        <div class="row">
-          <div class="module"><strong>BE-02 Casos y pacientes</strong><span>CRUD, reglas negocio, trazabilidad</span></div>
-          <div class="slot"></div><div class="slot"></div><div class="slot"><div class="bar back">BE</div></div><div class="slot"><div class="bar back">BE</div></div><div class="slot"><div class="bar back">BE</div></div><div class="slot"></div><div class="slot"></div><div class="slot"></div><div class="slot"></div><div class="slot"></div><div class="slot"></div><div class="slot"></div><div class="slot"></div><div class="slot"></div>
-        </div>
-
-        <div class="row">
-          <div class="module"><strong>BE-03 Despacho y asignacion</strong><span>motor sugerencias, estados movil</span></div>
-          <div class="slot"></div><div class="slot"></div><div class="slot"></div><div class="slot"></div><div class="slot"><div class="bar back">BE</div></div><div class="slot"><div class="bar back">BE</div></div><div class="slot"><div class="bar back">BE</div></div><div class="slot"></div><div class="slot"></div><div class="slot"></div><div class="slot"></div><div class="slot"></div><div class="slot"></div><div class="slot"></div>
-        </div>
-
-        <div class="row">
-          <div class="module"><strong>BE-04 Facturacion y reportes</strong><span>liquidaciones, exportaciones, corte mensual</span></div>
-          <div class="slot"></div><div class="slot"></div><div class="slot"></div><div class="slot"></div><div class="slot"></div><div class="slot"></div><div class="slot"><div class="bar back">BE</div></div><div class="slot"><div class="bar back">BE</div></div><div class="slot"><div class="bar back">BE</div></div><div class="slot"></div><div class="slot"></div><div class="slot"></div><div class="slot"></div><div class="slot"></div>
-        </div>
-
-        <div class="row">
-          <div class="module"><strong>FE-05 App Mobile</strong><span>React Native, login, casos, estado ambulancias</span></div>
-          <div class="slot"></div><div class="slot"></div><div class="slot"></div><div class="slot"></div><div class="slot"></div><div class="slot"></div><div class="slot"></div><div class="slot"><div class="bar front">MOB</div></div><div class="slot"><div class="bar front">MOB</div></div><div class="slot"><div class="bar front">MOB</div></div><div class="slot"><div class="bar front">MOB</div></div><div class="slot"><div class="bar front">MOB</div></div><div class="slot"></div><div class="slot"></div>
-        </div>
-
-        <div class="row">
-          <div class="module"><strong>BE-05 Integracion AFIP</strong><span>Facturacion electronica, CAE, reintentos y auditoria</span></div>
-          <div class="slot"></div><div class="slot"></div><div class="slot"></div><div class="slot"></div><div class="slot"></div><div class="slot"></div><div class="slot"></div><div class="slot"></div><div class="slot"><div class="bar back">AFIP</div></div><div class="slot"><div class="bar back">AFIP</div></div><div class="slot"><div class="bar back">AFIP</div></div><div class="slot"><div class="bar back">AFIP</div></div><div class="slot"></div><div class="slot"></div>
-        </div>
-
-        <div class="row">
-          <div class="module"><strong>QA + Integracion + UAT</strong><span>pruebas E2E, hardening, validacion cliente</span></div>
-          <div class="slot"></div><div class="slot"></div><div class="slot"></div><div class="slot"></div><div class="slot"></div><div class="slot"></div><div class="slot"></div><div class="slot"><div class="bar deliver">INT</div></div><div class="slot"><div class="bar deliver">QA</div></div><div class="slot"><div class="bar deliver">UAT</div></div><div class="slot"></div><div class="slot"></div><div class="slot"></div><div class="slot"></div>
-        </div>
-
-        <div class="row">
-          <div class="module"><strong>Deploy + soporte salida</strong><span>produccion, monitoreo, buffer</span></div>
-          <div class="slot"></div><div class="slot"></div><div class="slot"></div><div class="slot"></div><div class="slot"></div><div class="slot"></div><div class="slot"></div><div class="slot"></div><div class="slot"></div><div class="slot"><div class="bar back">OPS</div></div><div class="slot"><div class="bar risk">Buffer</div></div><div class="slot"><div class="bar risk">Buffer</div></div><div class="slot"><div class="bar deliver">Go Live</div></div><div class="slot"><div class="bar deliver">Handover</div></div>
-        </div>
+        <div class="notice"><strong>Mes 4, paso a paso:</strong> S13: pruebas de aceptación y capacitación. S14: prendida controlada con usuarios y flota acotados, manteniendo el procedimiento operativo actual como respaldo. S15: correcciones y ampliación gradual. S16: validación final, transferencia y pago del saldo. La expansión depende de la aceptación del piloto.</div>
       </section>
 
-      <section class="milestones">
-        <h2>Entregables por hito</h2>
-        <div class="deliverables">
-          <article class="deliverable">
-            <strong>Hito 1 (fin S3)</strong>
-            <span>Base FE + base API + demo navegable.</span>
-          </article>
-          <article class="deliverable">
-            <strong>Hito 2 (fin S6)</strong>
-            <span>Carga completa + gestion de casos + primer despacho.</span>
-          </article>
-          <article class="deliverable">
-            <strong>Hito 3 (fin S9)</strong>
-            <span>Operador con mapa + metricas + inicio de app mobile y AFIP.</span>
-          </article>
-          <article class="deliverable">
-            <strong>Hito 4 (fin S14)</strong>
-            <span>Sistema integrado web + mobile + AFIP, QA/UAT, deploy y transferencia.</span>
-          </article>
+      <section aria-labelledby="pagos">
+        <h2 id="pagos">Facilidad de pago · sin adelanto</h2>
+        <p>No se cobra al inicio ni antes de desarrollar cada módulo. El precio base se divide en cuatro pagos iguales de USD 1.625. Se factura al entregar y aceptar el hito mensual, con vencimiento a 10 días corridos desde la aceptación. El cuarto pago queda ligado al cierre de la puesta en marcha controlada; si se contrata y valida AFIP/ARCA, ese último pago es de USD 2.125.</p>
+        <div class="scroll">
+          <table class="payments" aria-label="Pagos por módulo y opción contratada">
+            <thead><tr><th scope="col">Momento</th><th scope="col">Entrega que habilita el pago</th><th scope="col">Base</th><th scope="col">Con AFIP / ARCA</th></tr></thead>
+            <tbody>
+              <tr><td>Inicio del proyecto</td><td>Acuerdo de alcance y calendario</td><td>USD 0</td><td>USD 0</td></tr>
+              <tr><td>Fin del mes 1</td><td>Backend base + carga web aceptados</td><td>USD 1.625</td><td>USD 1.625</td></tr>
+              <tr><td>Fin del mes 2</td><td>Despacho + app móvil piloto aceptados</td><td>USD 1.625</td><td>USD 1.625</td></tr>
+              <tr><td>Fin del mes 3</td><td>Métricas + facturación + móvil integrado aceptados</td><td>USD 1.625</td><td>USD 1.625</td></tr>
+              <tr><td>Fin del mes 4</td><td>Puesta en marcha y transferencia aceptadas; integración fiscal validada si se contrata</td><td>USD 1.625</td><td>USD 2.125</td></tr>
+            </tbody>
+            <tfoot><tr><td colspan="2">Precio final de desarrollo</td><td>USD 6.500</td><td>USD 7.000</td></tr></tfoot>
+          </table>
         </div>
+        <p class="muted">El cliente dispone de 5 días hábiles para probar cada entrega y registrar observaciones contra el alcance acordado. Los defectos que impidan su aceptación se corrigen antes del cobro. Nuevos pedidos no bloquean la aceptación del alcance entregado y se presupuestan por separado.</p>
+        <p class="muted">Si la validación fiscal se retrasa por credenciales, habilitaciones o disponibilidad de ARCA, el sistema base puede cerrar de forma independiente: se pagan USD 1.625 por el cierre base y los USD 500 fiscales quedan pendientes hasta su aceptación, sin duplicar cargos.</p>
       </section>
 
-      <section class="commercial">
-        <h2>Propuesta economica sugerida</h2>
-        <div class="pricing-grid">
-          <article class="price-card">
-            <strong>Inicio de negociacion</strong>
-            <div class="amount">USD 9.500 - 11.000</div>
-            <span>Para tener margen de cierre incluyendo mobile + AFIP.</span>
-          </article>
-          <article class="price-card">
-            <strong>Objetivo de cierre</strong>
-            <div class="amount">USD 8.500 - 9.500</div>
-            <span>Rango saludable por alcance completo y riesgos tecnicos.</span>
-          </article>
-          <article class="price-card">
-            <strong>Piso minimo recomendado</strong>
-            <div class="amount">USD 8.000</div>
-            <span>No bajar de este valor sin recortar alcance o soporte.</span>
-          </article>
-        </div>
-
-        <div class="pricing-grid">
-          <article class="price-card">
-            <strong>Esquema de cobro por hitos</strong>
-            <ul>
-              <li>30% anticipo (inicio)</li>
-              <li>25% entrega Hito 1</li>
-              <li>25% entrega Hito 3</li>
-              <li>20% go-live + handover</li>
-            </ul>
-          </article>
-          <article class="price-card">
-            <strong>Incluye</strong>
-            <ul>
-              <li>App web + backend productivo</li>
-              <li>App mobile operativa</li>
-              <li>Integracion AFIP para facturacion</li>
-            </ul>
-          </article>
-          <article class="price-card">
-            <strong>Excluir o cotizar aparte</strong>
-            <ul>
-              <li>Soporte extendido mensual</li>
-              <li>Integraciones externas nuevas</li>
-              <li>Reportes custom extra-complejos</li>
-            </ul>
-          </article>
+      <section aria-labelledby="alcance">
+        <h2 id="alcance">Alcance acotado para cumplir el plazo y el precio</h2>
+        <div class="scope">
+          <article class="card"><h3>Incluido en USD 6.500</h3><ul><li>Una organización: API, base de datos, acceso por roles y trazabilidad de cambios.</li><li>Web: pacientes, servicios, traslados, despacho, flota y mapa operativo.</li><li>Categorías y sugerencias configurables por reglas acordadas, con decisión del operador; sin diagnóstico automatizado.</li><li>Métricas operativas básicas, catálogo de tarifas, liquidaciones internas y exportación tabular.</li><li>App móvil multiplataforma para tripulación: acceso, casos asignados, detalle, cambios de estado y cierre del servicio, con conexión a internet.</li><li>Distribución piloto Android y pruebas iOS mediante TestFlight, sujetas a cuentas y dispositivos del cliente. Preparación y asistencia para publicación; aprobación de tiendas no garantizada en el plazo.</li><li>Despliegue inicial, capacitación, código fuente y documentación. 30 días de garantía correctiva desde la aceptación final, sin nuevas funcionalidades.</li></ul></article>
+          <article class="card"><h3>AFIP / ARCA · adicional USD 500</h3><ul><li>Una integración estándar de facturación electrónica, un CUIT y un punto de venta.</li><li>Autenticación, solicitud y consulta de CAE, persistencia del resultado, manejo de errores y trazabilidad.</li><li>Homologación y validación en producción con el circuito y tipo de comprobante acordados al inicio.</li><li>El cliente y su contador proveen definiciones fiscales, certificados, autorizaciones y habilitaciones durante el mes 2.</li></ul><p class="muted">No incluye múltiples CUIT, regímenes especiales, servicios fiscales adicionales ni asesoramiento contable. Estos casos requieren otro alcance.</p></article>
+          <article class="card"><h3>Fuera del precio de desarrollo</h3><ul><li>Hosting, dominio, almacenamiento, mapas/ruteo de pago, SMS y cuentas de desarrollador de tiendas: a cargo del cliente, según proveedor elegido.</li><li>Mantenimiento mensual o soporte 24/7 posterior a la garantía.</li><li>GPS continuo en segundo plano, modo offline y sincronización compleja, optimización automática de rutas o hardware de ambulancias.</li><li>Historia clínica integral, integraciones con obras sociales, migraciones masivas, multiempresa y reportes especiales.</li></ul></article>
+          <article class="card"><h3>Condiciones para el calendario</h3><ul><li>El punto de partida es un prototipo web; backend, móvil e integración fiscal son desarrollos pendientes, no funcionalidades ya productivas.</li><li>Alcance congelado al inicio, una base móvil compartida y desarrollo web/backend/móvil coordinado en paralelo. El compromiso de 3 meses de construcción depende de esa capacidad, no de prometer el mismo plazo para un desarrollo secuencial.</li><li>Responsable del cliente disponible para revisión semanal; reglas, tarifas, datos de prueba y accesos entregados a tiempo.</li><li>Datos de prueba anonimizados; permisos y circuito de acceso a datos sensibles validados antes del piloto real.</li><li>Demoras del cliente, terceros o cambios de alcance se registran y reprograman explícitamente; no generan aumentos automáticos de honorarios.</li></ul></article>
         </div>
       </section>
-    </div>
+      <section aria-labelledby="mantenimiento">
+        <h2 id="mantenimiento">Opciones de mantenimiento posterior</h2>
+        <p class="muted">Opcionales, mensuales y contratables luego de los 30 días de garantía correctiva incluidos. Valores en USD por mes, más impuestos aplicables. Cobertura de lunes a viernes de 9 a 18 h (hora de Argentina), excepto feriados. La primera respuesta incluye acuse, clasificación y próximo paso; no implica resolución inmediata.</p>
+        <div class="maintenance-grid">
+          <article class="maintenance-card"><h3>Esencial</h3><strong class="maintenance-price">USD 300 / mes</strong><ul><li>Primera respuesta: crítico en 8 h hábiles; alto en 2 días hábiles; normal en 3 días hábiles.</li><li>Hasta 3 h mensuales para soporte, diagnóstico y corrección de incidencias reproducibles.</li><li>Revisión mensual de dependencias y aplicación planificada de actualizaciones de seguridad compatibles.</li><li>Hasta 2 h mensuales para mejoras pequeñas.</li><li>Resumen mensual de tickets y cambios realizados.</li></ul></article>
+          <article class="maintenance-card"><h3>Continuidad</h3><strong class="maintenance-price">USD 500 / mes</strong><ul><li>Primera respuesta: crítico en 4 h hábiles; alto en 1 día hábil; normal en 2 días hábiles.</li><li>Hasta 5 h mensuales para soporte, diagnóstico y corrección de incidencias reproducibles.</li><li>Revisión mensual de dependencias y vulnerabilidades; priorización y aplicación de parches compatibles.</li><li>Hasta 3 h mensuales para mejoras pequeñas.</li><li>Informe mensual de incidencias, actualizaciones y recomendaciones.</li></ul></article>
+          <article class="maintenance-card"><h3>Prioridad</h3><strong class="maintenance-price">USD 700 / mes</strong><ul><li>Primera respuesta: crítico en 2 h hábiles; alto en 4 h hábiles; normal en 1 día hábil.</li><li>Hasta 8 h mensuales para soporte, diagnóstico y corrección de incidencias reproducibles.</li><li>Revisión mensual de dependencias y vulnerabilidades; plan de mitigación prioritaria para hallazgos críticos/altos.</li><li>Hasta 5 h mensuales para mejoras pequeñas.</li><li>Informe mensual y una reunión de seguimiento de hasta 1 h.</li></ul></article>
+        </div>
+        <div class="notice"><strong>Límites y atención:</strong> Crítico: sistema productivo indisponible o flujo central de despacho detenido. Alto: función importante degradada sin alternativa razonable. Los plazos son de primera respuesta dentro del horario indicado, no de solución garantizada ni cobertura 24/7. Las horas de soporte y de mejoras son bolsas separadas, no acumulables ni transferibles al mes siguiente. Una mejora pequeña es un ajuste acotado, estimable en hasta 8 h; desarrollos mayores, nuevas integraciones, hosting/licencias, guardias fuera de horario y soporte 24/7 se cotizan aparte. Los parches se aplican tras revisar compatibilidad y respaldos; problemas de infraestructura o de terceros pueden depender de sus proveedores.</div>
+      </section>
+      <footer>Propuesta para presentar al cliente · 4 meses: 3 de desarrollo + 1 de puesta en marcha controlada · USD 6.500 base / USD 7.000 con AFIP–ARCA · sin adelanto.</footer>
+    </main>
   </body>
 </html>

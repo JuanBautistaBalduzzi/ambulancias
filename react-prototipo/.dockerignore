@@ -1,0 +1,11 @@
+node_modules
+dist
+.git
+.idea
+*.iml
+Dockerfile
+.dockerignore
+tests
+*.md
+vite.config.d.ts
+tsconfig.*.tsbuildinfo

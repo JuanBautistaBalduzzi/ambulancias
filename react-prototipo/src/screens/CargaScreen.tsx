@@ -1,123 +1,42 @@
-import { useMemo, useState } from 'react';
-import { Modal } from '../components/Modal';
-import type { ServiceMode } from '../types';
+import type { Ambulance } from '../domain/types';
+import type { CargaModel } from '../hooks/useCarga';
+import { AmbulancePanel } from '../components/carga/AmbulancePanel';
+import { GuardTable } from '../components/carga/GuardTable';
+import { LoadWizard } from '../components/carga/LoadWizard';
+import { PersonnelPanel } from '../components/carga/PersonnelPanel';
+import { RecentCasesTable } from '../components/carga/RecentCasesTable';
+import { PageHeader } from '../components/shared/PageHeader';
+import type { Personnel } from '../types/personnel';
 
-const allSymptoms = [
-  'Dolor de pecho',
-  'Disnea',
-  'Fiebre',
-  'Trauma',
-  'Desmayo',
-  'Hemorragia',
-  'Debilidad',
-  'Convulsion',
-];
-
-type CargaScreenProps = {
-  onCaseCreated: (payload: { patient: string; mode: ServiceMode; symptoms: string[]; destination: string }) => void;
-};
-
-export function CargaScreen({ onCaseCreated }: CargaScreenProps) {
-  const [tab, setTab] = useState<'paciente' | 'triage' | 'confirmacion'>('paciente');
-  const [openModal, setOpenModal] = useState(false);
-  const [patient, setPatient] = useState('Maria Perez');
-  const [destination, setDestination] = useState('Hospital San Juan');
-  const [mode, setMode] = useState<ServiceMode>('Emergencia');
-  const [symptoms, setSymptoms] = useState<string[]>(['Dolor de pecho', 'Disnea']);
-
-  const suggestion = useMemo(() => {
-    if (symptoms.includes('Dolor de pecho') && symptoms.includes('Disnea')) return 'Emergencia critica';
-    if (symptoms.includes('Hemorragia')) return 'Urgente';
-    if (mode === 'Traslado') return 'Traslado programado';
-    return 'Emergencia menor';
-  }, [mode, symptoms]);
-
-  const toggleSymptom = (symptom: string) => {
-    setSymptoms((current) =>
-      current.includes(symptom) ? current.filter((item) => item !== symptom) : [...current, symptom],
-    );
-  };
-
-  const saveCase = () => {
-    onCaseCreated({ patient, mode, symptoms, destination });
-    setOpenModal(false);
-    setTab('confirmacion');
-  };
-
-  return (
-    <section className="screen-card">
-      <div className="screen-actions">
-        <h2>Carga</h2>
-        <button className="btn primary" onClick={() => setOpenModal(true)}>Nuevo caso</button>
-      </div>
-
-      <nav className="sub-nav" aria-label="Navegacion de carga">
-        <button className={tab === 'paciente' ? 'btn active' : 'btn'} onClick={() => setTab('paciente')}>Paciente</button>
-        <button className={tab === 'triage' ? 'btn active' : 'btn'} onClick={() => setTab('triage')}>Triage</button>
-        <button className={tab === 'confirmacion' ? 'btn active' : 'btn'} onClick={() => setTab('confirmacion')}>Confirmacion</button>
-      </nav>
-
-      {tab === 'paciente' && (
-        <div className="panel-grid two">
-          <article className="panel">
-            <h3>Datos del paciente</h3>
-            <label>Nombre y apellido</label>
-            <input value={patient} onChange={(event) => setPatient(event.target.value)} />
-            <label>Destino</label>
-            <input value={destination} onChange={(event) => setDestination(event.target.value)} />
-            <label>Modo de servicio</label>
-            <div className="inline-actions">
-              <button className={mode === 'Emergencia' ? 'btn active' : 'btn'} onClick={() => setMode('Emergencia')}>Emergencia</button>
-              <button className={mode === 'Traslado' ? 'btn active' : 'btn'} onClick={() => setMode('Traslado')}>Traslado</button>
-            </div>
-          </article>
-          <article className="panel">
-            <h3>Resumen</h3>
-            <p><strong>Paciente:</strong> {patient}</p>
-            <p><strong>Destino:</strong> {destination}</p>
-            <p><strong>Modo:</strong> {mode}</p>
-            <p><strong>Categoria sugerida:</strong> {suggestion}</p>
-          </article>
-        </div>
-      )}
-
-      {tab === 'triage' && (
-        <article className="panel">
-          <h3>Sintomas</h3>
-          <div className="chips-wrap">
-            {allSymptoms.map((symptom) => (
-              <button
-                key={symptom}
-                className={symptoms.includes(symptom) ? 'btn chip active' : 'btn chip'}
-                onClick={() => toggleSymptom(symptom)}
-              >
-                {symptom}
-              </button>
-            ))}
-          </div>
-          <p className="hint">La categoria se recalcula en vivo: <strong>{suggestion}</strong></p>
-        </article>
-      )}
-
-      {tab === 'confirmacion' && (
-        <article className="panel">
-          <h3>Confirmacion operativa</h3>
-          <button className="btn primary" onClick={() => setOpenModal(true)}>Abrir modal de guardado</button>
-        </article>
-      )}
-
-      <Modal open={openModal} title="Confirmar carga de servicio" onClose={() => setOpenModal(false)}>
-        <div className="modal-body">
-          <p><strong>Paciente:</strong> {patient}</p>
-          <p><strong>Modo:</strong> {mode}</p>
-          <p><strong>Sintomas:</strong> {symptoms.join(', ')}</p>
-          <p><strong>Destino:</strong> {destination}</p>
-          <div className="inline-actions">
-            <button className="btn" onClick={() => setOpenModal(false)}>Cancelar</button>
-            <button className="btn primary" onClick={saveCase}>Guardar y enviar</button>
-          </div>
-        </div>
-      </Modal>
-    </section>
-  );
+export interface CargaScreenProps { model: CargaModel; ambulances: Ambulance[]; personnel: Personnel[] }
+export function CargaScreen({ model: m, ambulances, personnel }: CargaScreenProps) {
+  return <section className="page-stack">
+    {m.loadTab === 'casos' && <div className="load-cases-layout">
+      <PageHeader
+        eyebrow="Ingreso de casos"
+        title="Carga de incidentes"
+        description="Registrá emergencias y traslados, y consultá los últimos casos ingresados."
+        actionLabel="Nuevo caso"
+        onAction={m.openLoadModal}
+      />
+      <RecentCasesTable cases={m.recentCases} />
+    </div>}
+    {m.loadTab === 'guardia' && <div className="guard-load-layout">
+      <section className="card panel guard-upload-panel">
+        <div className="section-head"><div><h3>Carga de guardia</h3><p>Importá la unidad, el ambulanciero y la hora de inicio.</p></div><button className="action" onClick={m.downloadGuardTemplate}>Descargar plantilla</button></div>
+        <label className="excel-dropzone"><input type="file" accept=".xlsx,.xls" onChange={m.handleGuardFile} /><strong>{m.guardFileName || 'Seleccionar archivo Excel'}</strong><span>Columnas requeridas: Unidad, Ambulanciero, Hora</span></label>
+        {m.guardImportError && <div className="callout import-error">{m.guardImportError}</div>}
+        {m.guardPreview.length > 0 && <><div className="section-head"><h3>Vista previa</h3><span className="badge blue">{m.guardPreview.length} filas</span></div><GuardTable shifts={m.guardPreview} /><div className="button-row"><button className="action primary" onClick={m.confirmGuardImport}>Aplicar guardia</button><button className="action" onClick={() => m.setGuardPreview([])}>Descartar</button></div></>}
+      </section>
+      <section className="card panel"><div className="section-head"><h3>Guardia vigente</h3><span className="badge ok">{m.guardShifts.length} unidades</span></div><GuardTable shifts={m.guardShifts} timeLabel="Ingreso" /></section>
+    </div>}
+    {m.loadTab === 'recursos' && <div className="load-resources-grid">
+      <PersonnelPanel personnel={personnel} />
+      <AmbulancePanel ambulances={ambulances} personnel={personnel} draft={m.ambulanceDraft}
+        onDraftChange={(patch) => m.setAmbulanceDraft((current) => ({ ...current, ...patch }))}
+        onAddAmbulance={m.addAmbulance} />
+      {m.ambulanceError && <div className="callout import-error">{m.ambulanceError}</div>}
+    </div>}
+      {m.loadModalOpen && <LoadWizard step={m.loadStep} draft={m.loadDraft} selectedPatient={m.selectedPatient} matchingPatients={m.matchingPatients} patientSearching={m.patientSearching} saving={m.saving} saveError={m.saveError} selectedSymptoms={m.selectedSymptoms} onSymptomsChange={m.setSelectedSymptoms} onDraftChange={m.updateLoadDraft} onSelectPatient={m.selectPatient} onStepChange={m.handleLoadStepChange} onSave={m.saveNewCase} onClose={() => m.setLoadModalOpen(false)} />}
+  </section>;
 }

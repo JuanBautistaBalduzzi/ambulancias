@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Reunión de kickoff del sistema de ambulancias: ingreso de incidentes y traslados, pacientes, guardias y seguimiento quincenal.">
+    <title>Kickoff | Sistema de Ambulancias</title>
+    <style>
+        :root { --bg: #f5f2eb; --paper: #fffcf6; --ink: #202b2b; --muted: #596964; --line: #d9e0d7; --teal: #096b61; --soft: #e7f0e9; --orange: #e7a54a; }
+        * { box-sizing: border-box; }
+        html { scroll-behavior: smooth; scroll-padding-top: 100px; }
+        body { margin: 0; background: var(--bg); color: var(--ink); font-family: "Avenir Next", "Segoe UI", Arial, sans-serif; line-height: 1.6; }
+        a { color: inherit; }
+        button { font: inherit; cursor: pointer; }
+        :focus-visible { outline: 3px solid var(--teal); outline-offset: 5px; }
+        .wrap { width: min(1120px, calc(100% - 48px)); margin: auto; }
+        header { position: sticky; top: 0; z-index: 10; background: rgba(245, 242, 235, .96); border-bottom: 1px solid var(--line); }
+        .topbar { display: flex; justify-content: space-between; align-items: center; gap: 20px; min-height: 76px; }
+        .brand { display: flex; align-items: center; gap: 12px; font-size: .92rem; font-weight: 700; }
+        .logo { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 11px; background: var(--teal); color: white; font-size: 1.5rem; }
+        nav { display: flex; gap: 20px; align-items: center; }
+        nav a { text-decoration: none; font-size: .85rem; color: var(--muted); }
+        nav a:hover { color: var(--teal); }
+        .print { border: 1px solid var(--line); border-radius: 8px; background: var(--paper); padding: 8px 13px; color: var(--ink); }
+        .hero { padding: 70px 0 42px; display: grid; grid-template-columns: 1.5fr 1fr; gap: 48px; align-items: center; }
+        .eyebrow { color: var(--teal); text-transform: uppercase; letter-spacing: .16em; font-weight: 800; font-size: .75rem; margin: 0 0 16px; }
+        h1 { font-size: clamp(2.6rem, 5.5vw, 4.7rem); line-height: 1.06; letter-spacing: -.055em; margin: 0 0 22px; }
+        h1 span { color: var(--teal); }
+        .lead { color: var(--muted); font-size: 1.12rem; max-width: 58ch; }
+        .tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 24px; }
+        .tag { padding: 5px 12px; border-radius: 20px; font-size: .76rem; border: 1px solid var(--line); background: var(--paper); }
+        .summary { background: var(--teal); color: #fff; padding: 30px; border-radius: 22px; box-shadow: 0 18px 35px #096b6115; }
+        .summary .eyebrow { color: #c9e8d9; }
+        .summary h2 { font-size: 1.45rem; line-height: 1.3; margin-top: 0; }
+        .summary p { color: #e0eee8; font-size: .93rem; }
+        .summary footer { border-top: 1px solid #ffffff35; padding-top: 18px; margin-top: 22px; font-size: .86rem; }
+        section { padding: 36px 0; }
+        .section-head { display: flex; align-items: baseline; gap: 18px; margin-bottom: 20px; }
+        .number { color: var(--teal); font-size: .8rem; font-weight: 800; }
+        h2 { font-size: clamp(1.5rem, 3vw, 2rem); line-height: 1.2; letter-spacing: -.035em; margin: 0; }
+        .intro { color: var(--muted); margin: -4px 0 24px; max-width: 85ch; }
+        .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+        .card { padding: 26px; border: 1px solid var(--line); border-radius: 16px; background: var(--paper); }
+        .card.wide { grid-column: 1 / -1; }
+        .label { font-size: .72rem; color: var(--teal); letter-spacing: .08em; text-transform: uppercase; font-weight: 800; }
+        h3 { margin: 9px 0 10px; font-size: 1.2rem; line-height: 1.3; }
+        .card p { color: var(--muted); margin: 0 0 12px; }
+        ul { margin: 12px 0 0; padding-left: 20px; }
+        li { margin: 7px 0; }
+        .acceptance { margin-top: 18px; padding: 13px 15px; border-radius: 9px; background: var(--soft); font-size: .87rem; }
+        .acceptance strong { color: var(--teal); }
+        .note { border-left: 3px solid var(--orange); padding: 12px 16px; background: #fbf1de; font-size: .9rem; margin: 18px 0 0; }
+        .flow { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+        .flow li { margin: 0; padding: 20px; background: var(--soft); border-radius: 12px; }
+        .flow b { display: block; color: var(--teal); margin-bottom: 8px; font-size: .78rem; }
+        .flow span { display: block; font-size: .85rem; color: var(--muted); margin-top: 5px; }
+        .cadence { display: grid; grid-template-columns: 230px 1fr; gap: 32px; border: 1px solid var(--line); background: var(--paper); border-radius: 18px; padding: 30px; }
+        .frequency { border-right: 1px solid var(--line); padding-right: 28px; }
+        .frequency strong { display: block; color: var(--teal); font-size: 4.4rem; line-height: 1; letter-spacing: -.06em; }
+        .frequency span { display: block; font-size: 1.2rem; margin-top: 8px; font-weight: 700; }
+        .frequency p { color: var(--muted); font-size: .85rem; }
+        .cadence h3 { margin-top: 0; }
+        .table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 14px; background: var(--paper); }
+        table { border-collapse: collapse; width: 100%; font-size: .9rem; }
+        th, td { padding: 17px 20px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); }
+        th { background: var(--soft); font-size: .76rem; text-transform: uppercase; letter-spacing: .06em; color: var(--teal); }
+        tr:last-child td { border-bottom: 0; }
+        td:first-child { width: 28%; font-weight: 700; }
+        .closing { margin: 30px 0 48px; border-radius: 18px; padding: 30px; background: var(--ink); color: white; }
+        .closing h2 { font-size: 1.45rem; }
+        .closing p { color: #dce5df; margin-bottom: 0; }
+        .page-footer { display: flex; justify-content: space-between; gap: 16px; padding: 20px 0 30px; border-top: 1px solid var(--line); font-size: .78rem; color: var(--muted); }
+        @media (max-width: 760px) {
+            .wrap { width: calc(100% - 32px); }
+            .topbar { flex-wrap: wrap; padding: 14px 0; gap: 12px; }
+            nav { gap: 14px; flex-wrap: wrap; }
+            .hero { grid-template-columns: 1fr; gap: 24px; padding-top: 36px; }
+            .grid { grid-template-columns: 1fr; }
+            .flow { grid-template-columns: repeat(2, 1fr); }
+            .cadence { grid-template-columns: 1fr; gap: 18px; padding: 24px; }
+            .frequency { border-right: 0; border-bottom: 1px solid var(--line); padding-bottom: 15px; }
+            th, td { padding: 12px; }
+            .page-footer { flex-direction: column; }
+        }
+        @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+        @media print {
+            @page { margin: 16mm; }
+            body { background: white; font-size: 10pt; }
+            .wrap { width: 100%; }
+            header { position: static; background: white; }
+            nav { display: none; }
+            .hero { padding: 24px 0; gap: 24px; }
+            h1 { font-size: 32pt; }
+            section { padding: 18px 0; }
+            .card, .cadence, .summary, .closing, tr { break-inside: avoid; }
+            .summary, .closing { background: white; color: var(--ink); border: 1px solid var(--line); box-shadow: none; }
+            .summary p, .summary .eyebrow, .closing p { color: var(--muted); }
+            .summary footer { border-color: var(--line); }
+            .table-wrap { overflow: visible; }
+            a { text-decoration: none; }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="wrap topbar">
+            <div class="brand"><span class="logo" aria-hidden="true">+</span> Sistema de Ambulancias</div>
+            <nav aria-label="Secciones del documento">
+                <a href="#ingreso">Ingreso</a>
+                <a href="#guardias">Guardias</a>
+                <a href="#seguimiento">Seguimiento</a>
+                <button class="print" type="button" onclick="window.print()">Imprimir / PDF</button>
+            </nav>
+        </div>
+    </header>
+    <main class="wrap">
+        <div class="hero">
+            <div>
+                <p class="eyebrow">Reunión de kickoff · Lineamientos del proyecto</p>
+                <h1>Un punto de partida.<br><span>Un alcance compartido.</span></h1>
+                <p class="lead">Alinear los requisitos del módulo de ingreso y el alta de guardias de ambulancias, y acordar cómo revisaremos los avances y las definiciones pendientes.</p>
+                <div class="tags"><span class="tag">Incidentes y traslados</span><span class="tag">Datos de pacientes</span><span class="tag">Planificación diaria</span></div>
+            </div>
+            <aside class="summary" aria-label="Objetivo del kickoff">
+                <p class="eyebrow">Objetivo de la reunión</p>
+                <h2>Validar qué debe resolver el sistema.</h2>
+                <p>Unificar criterios operativos antes de avanzar con el diseño y desarrollo de los flujos principales.</p>
+                <footer>Documento de trabajo para validar en kickoff. Las decisiones no acordadas se identifican como pendientes.</footer>
+            </aside>
+        </div>
+
+        <section id="ingreso" aria-labelledby="titulo-ingreso">
+            <div class="section-head"><span class="number">01 /</span><h2 id="titulo-ingreso">Módulo de ingreso</h2></div>
+            <p class="intro">Registrar la solicitud, recuperar la información del paciente y clasificar la incidencia con una carga ágil y editable.</p>
+            <div class="grid">
+                <article class="card">
+                    <span class="label">ING-01 · Tipo de solicitud</span>
+                    <h3>Ingresar un incidente o un traslado</h3>
+                    <p>El sistema debe permitir iniciar y registrar cualquiera de los dos tipos de atención.</p>
+                    <ul><li>Seleccionar el tipo de solicitud al comenzar la carga.</li><li>Presentar los datos correspondientes al flujo elegido.</li></ul>
+                    <div class="acceptance"><strong>Resultado esperado:</strong> poder completar el registro de un incidente y de un traslado, diferenciados dentro del sistema.</div>
+                </article>
+                <article class="card">
+                    <span class="label">ING-02 · Registro de pacientes</span>
+                    <h3>Recordar y almacenar sus datos</h3>
+                    <p>Los datos del paciente deben conservarse para reutilizarlos en futuras atenciones, sin tener que cargarlos desde cero.</p>
+                    <ul><li>Registrar un paciente nuevo.</li><li>Recuperar y actualizar los datos de un paciente existente.</li></ul>
+                    <div class="acceptance"><strong>Resultado esperado:</strong> al iniciar otra solicitud, encontrar al paciente previamente registrado y reutilizar sus datos.</div>
+                </article>
+                <article class="card">
+                    <span class="label">ING-03 · Búsqueda inteligente</span>
+                    <h3>Autocompletar por DNI o nombre</h3>
+                    <p>Al escribir el DNI o el nombre, el sistema debe sugerir pacientes existentes y completar sus datos al seleccionar la coincidencia correcta.</p>
+                    <ul><li>Mostrar coincidencias mientras se escribe.</li><li>Permitir identificar al paciente antes de seleccionarlo.</li><li>Si no hay coincidencias, permitir continuar con un alta nueva.</li></ul>
+                    <div class="acceptance"><strong>Resultado esperado:</strong> buscar por DNI o nombre, elegir al paciente y recuperar automáticamente la información almacenada.</div>
+                </article>
+                <article class="card">
+                    <span class="label">ING-04 · Clasificación de incidencias</span>
+                    <h3>Asignar un color desde el banco de preguntas</h3>
+                    <p>El sistema debe utilizar las respuestas del banco de preguntas para catalogar la incidencia en el color correspondiente.</p>
+                    <ul><li>Presentar las preguntas según el esquema que se acuerde.</li><li>Aplicar las reglas de clasificación definidas y validadas por el referente clínico.</li><li>Mostrar claramente el resultado con una etiqueta, además del color.</li></ul>
+                    <div class="note"><strong>Pendiente de definición:</strong> banco de preguntas, colores, significado de cada categoría y reglas de asignación. Este documento no establece criterios clínicos.</div>
+                </article>
+                <article class="card wide">
+                    <span class="label">ING-05 · Edición durante la carga</span>
+                    <h3>Modificar datos en cualquier paso del formulario</h3>
+                    <p>El operador debe poder revisar y corregir la información durante todo el flujo, sin reiniciar la carga ni perder lo ya ingresado.</p>
+                    <ul><li>Volver a pasos anteriores y conservar los datos de los demás pasos.</li><li>Revisar la información antes de confirmar el registro.</li><li>Si cambian respuestas que afectan la clasificación, actualizar el resultado según las reglas acordadas.</li></ul>
+                    <div class="acceptance"><strong>Resultado esperado:</strong> avanzar, volver, corregir y continuar sin pérdida de información. La edición posterior a la confirmación queda pendiente de definición.</div>
+                </article>
+            </div>
+            <h3 style="margin-top: 26px;">Flujo de referencia para validar</h3>
+            <ol class="flow">
+                <li><b>PASO 01</b><strong>Tipo de solicitud</strong><span>Incidente o traslado.</span></li>
+                <li><b>PASO 02</b><strong>Paciente</strong><span>Buscar, seleccionar o dar de alta.</span></li>
+                <li><b>PASO 03</b><strong>Datos y preguntas</strong><span>Completar la solicitud y clasificar la incidencia cuando corresponda.</span></li>
+                <li><b>PASO 04</b><strong>Revisión y registro</strong><span>Corregir los datos y confirmar.</span></li>
+            </ol>
+        </section>
+
+        <section id="guardias" aria-labelledby="titulo-guardias">
+            <div class="section-head"><span class="number">02 /</span><h2 id="titulo-guardias">Alta de guardias de ambulancias</h2></div>
+            <p class="intro">Organizar la disponibilidad diaria de las ambulancias, sus horarios, el personal y los equipos asignados.</p>
+            <div class="grid">
+                <article class="card">
+                    <span class="label">GUA-01 · Planificación diaria</span>
+                    <h3>Cargar horarios, ambulancieros y equipos por día</h3>
+                    <p>El sistema debe permitir dar de alta las guardias de ambulancias y consultar la programación de cada jornada.</p>
+                    <ul><li>Seleccionar la fecha y la ambulancia.</li><li>Registrar los horarios de inicio y fin de la guardia.</li><li>Asignar los ambulancieros y los equipos correspondientes.</li></ul>
+                    <div class="acceptance"><strong>Resultado esperado:</strong> registrar una guardia y visualizar los horarios, ambulancieros y equipos asignados a ese día.</div>
+                </article>
+                <article class="card">
+                    <span class="label">GUA-02 · Importación Excel</span>
+                    <h3>Incorporar la planificación desde Excel</h3>
+                    <p>El sistema debe admitir la importación de guardias en formato Excel para facilitar la carga de la programación.</p>
+                    <ul><li>Utilizar una plantilla con columnas acordadas.</li><li>Como criterio propuesto, validar los datos y mostrar los errores antes de confirmar la importación.</li><li>Definir cómo se tratarán las guardias ya existentes.</li></ul>
+                    <div class="note"><strong>Por validar:</strong> plantilla, formatos admitidos, campos obligatorios y tratamiento de duplicados o filas con errores. La importación de otros módulos no se considera definida.</div>
+                </article>
+            </div>
+        </section>
+
+        <section id="seguimiento" aria-labelledby="titulo-seguimiento">
+            <div class="section-head"><span class="number">03 /</span><h2 id="titulo-seguimiento">Lineamientos generales del proyecto</h2></div>
+            <div class="cadence">
+                <div class="frequency"><strong>2</strong><span>semanas entre reuniones</span><p>Una instancia recurrente para revisar el progreso y resolver definiciones pendientes.</p></div>
+                <div>
+                    <h3>Reunión de avance quincenal</h3>
+                    <ul><li><strong>Mostrar el progreso:</strong> presentar los avances realizados y, cuando estén disponibles, demostraciones de las funcionalidades.</li><li><strong>Revisar lo construido:</strong> contrastar los resultados con los lineamientos y recoger observaciones.</li><li><strong>Resolver pendientes:</strong> revisar preguntas abiertas, decisiones necesarias y bloqueos.</li><li><strong>Acordar el siguiente período:</strong> definir prioridades y próximos pasos para las siguientes dos semanas.</li></ul>
+                    <div class="acceptance"><strong>Dinámica propuesta:</strong> cerrar cada reunión con una minuta de acuerdos, pendientes, responsables y fechas objetivo. Participantes y calendario a confirmar en el kickoff.</div>
+                </div>
+            </div>
+        </section>
+
+        <section aria-labelledby="titulo-pendientes">
+            <div class="section-head"><span class="number">04 /</span><h2 id="titulo-pendientes">Definiciones para trabajar en el kickoff</h2></div>
+            <p class="intro">Estos puntos requieren acuerdo; no representan decisiones ya tomadas ni funcionalidades adicionales comprometidas.</p>
+            <div class="table-wrap">
+                <table>
+                    <caption style="text-align: left; padding: 16px 20px; color: var(--muted);">Agenda de decisiones pendientes</caption>
+                    <thead><tr><th scope="col">Tema</th><th scope="col">Qué necesitamos definir</th></tr></thead>
+                    <tbody>
+                        <tr><td>Incidentes y traslados</td><td>Campos obligatorios, diferencias entre formularios y datos mínimos para confirmar una solicitud.</td></tr>
+                        <tr><td>Pacientes</td><td>Datos a almacenar, manejo de pacientes sin DNI, coincidencias por nombre y prevención de registros duplicados.</td></tr>
+                        <tr><td>Clasificación por colores</td><td>Banco de preguntas, reglas clínicas, categorías, responsable de validación y aplicación a cada tipo de solicitud.</td></tr>
+                        <tr><td>Edición de información</td><td>Permisos, alcance de los cambios sobre la ficha del paciente y posibilidad de editar después de confirmar el registro.</td></tr>
+                        <tr><td>Guardias y equipos</td><td>Roles de los ambulancieros, significado y catálogo de equipos, turnos que cruzan medianoche y validación de superposiciones.</td></tr>
+                        <tr><td>Importación Excel</td><td>Ejemplo de archivo real, plantilla, formatos de fecha y hora, duplicados y política de importación ante errores.</td></tr>
+                        <tr><td>Datos sensibles</td><td>Roles de acceso, protección de información de pacientes y requisitos de privacidad y trazabilidad aplicables.</td></tr>
+                        <tr><td>Seguimiento</td><td>Fecha de la primera revisión, participantes, referentes para decisiones funcionales y canal para registrar acuerdos.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+        <aside class="closing">
+            <h2>Resultado esperado del kickoff</h2>
+            <p>Lineamientos revisados, dudas identificadas y próximos pasos acordados, con una reunión de avance cada dos semanas para dar visibilidad al progreso y resolver las definiciones pendientes.</p>
+        </aside>
+    </main>
+    <footer class="wrap page-footer"><span>Sistema de Ambulancias · Kickoff del proyecto</span><span>Documento de trabajo · Alcance sujeto a validación</span></footer>
+</body>
+</html>

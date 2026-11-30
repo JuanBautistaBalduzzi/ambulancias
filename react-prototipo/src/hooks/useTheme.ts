@@ -1,19 +1,15 @@
 import { useEffect, useState } from 'react';
-import type { Theme } from '../types';
+import type { Theme } from '../domain/types';
 
 export function useTheme() {
-  const [theme, setTheme] = useState<Theme>('dark');
-
-  useEffect(() => {
-    const stored = window.localStorage.getItem('ambulancias-theme') as Theme | null;
-    const initial = stored === 'light' ? 'light' : 'dark';
-    setTheme(initial);
-    document.documentElement.dataset.theme = initial;
-  }, []);
+  const [theme, setTheme] = useState<Theme>(() => {
+    try { return window.localStorage.getItem('ambulancias-theme') === 'light' ? 'light' : 'dark'; }
+    catch { return 'dark'; }
+  });
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
-    window.localStorage.setItem('ambulancias-theme', theme);
+    try { window.localStorage.setItem('ambulancias-theme', theme); } catch { /* El tema funciona sin almacenamiento. */ }
   }, [theme]);
 
   const toggleTheme = () => {
