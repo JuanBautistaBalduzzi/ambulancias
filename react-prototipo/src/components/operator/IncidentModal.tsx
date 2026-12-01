@@ -1,7 +1,29 @@
+import { useState, useEffect } from 'react';
 import type { Ambulance, OperatorIncident } from '../../domain/types';
 import { triagePillClass } from '../../domain/presentation';
 import { MapPreview } from '../shared/MapPreview';
 import { ModalBackdrop } from '../shared/ModalBackdrop';
+import { apiGet, STATE_MAP, type IncidentTraceResponse } from '../../api/client';
+
+function formatDuration(seconds: number | null): string {
+  if (seconds == null) return '—';
+  if (seconds < 60) return `${seconds}s`;
+  const m = Math.floor(seconds / 60);
+  const s = seconds % 60;
+  if (m < 60) return s > 0 ? `${m}m ${s}s` : `${m}m`;
+  const h = Math.floor(m / 60);
+  const remM = m % 60;
+  return remM > 0 ? `${h}h ${remM}m` : `${h}h`;
+}
+
+function formatTime(iso: string): string {
+  return new Date(iso).toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+}
+
+function stateLabel(apiState: string | null): string {
+  if (!apiState) return 'Inicio';
+  return STATE_MAP[apiState] ?? apiState;
+}
 
 export interface IncidentModalProps {
   incident: OperatorIncident; ambulances: Ambulance[]; selectedAmbulanceId: string; reassigning: boolean;
@@ -9,7 +31,17 @@ export interface IncidentModalProps {
   onConfirmAssignment: () => void; onMarkEnRoute: () => void; onClose: () => void;
 }
 export function IncidentModal({ incident: i, ambulances, selectedAmbulanceId, reassigning, onSelectAmbulance, onReassigningChange, onConfirmAssignment, onMarkEnRoute, onClose }: IncidentModalProps) {
+  const [trace, setTrace] = useState<IncidentTraceResponse | null>(null);
   const closed = i.state === 'Cancelado' || i.state === 'Finalizado';
+
+  useEffect(() => {
+    if (i.id) {
+      apiGet<IncidentTraceResponse>(`/incidents/${i.id}/transitions`)
+        .then(setTrace)
+        .catch(() => setTrace(null));
+    }
+  }, [i.id]);
+
   const details = [
     ['Domicilio', i.domicilio], ['Zona/Barrio', i.barrio], ['Teléfono', i.telefono], ['Obra social', i.obraSocial],
     ['Afiliado', i.afiliado], ['Plan', i.plan], ['Copago', i.copago], ['Estado', i.state],
@@ -21,6 +53,28 @@ export function IncidentModal({ incident: i, ambulances, selectedAmbulanceId, re
       <div className="card panel assignment-list-panel"><div className="subtle-label">Paciente</div>
         <div className="assignment-box"><strong>{i.title}</strong><span>{i.sexo === 'F' ? 'Femenino' : 'Masculino'} · {i.edad} · <span className={`pill ${triagePillClass(i.triageColor)}`}>Triage {i.triageColor}</span></span></div>
         <div className="mini-table">{details.map(([label, value]) => <div key={label}>{label} <strong>{value}</strong></div>)}</div>
+        {trace && trace.transitions.length > 0 && <>
+          <div className="subtle-label">Trazado de estados</div>
+          <div className="trace-timeline">
+            {trace.createdAt && <div className="trace-row trace-start">
+              <span className="trace-time">{formatTime(trace.createdAt)}</span>
+              <span className="trace-state">Creado · {stateLabel(trace.currentState === 'PENDIENTE' ? 'PENDIENTE' : trace.transitions[0]?.fromState)}</span>
+              <span className="trace-duration">{formatDuration(trace.transitions[0]?.durationSeconds ?? null)}</span>
+            </div>}
+            {trace.transitions.map((t) => (
+              <div className="trace-row" key={t.id}>
+                <span className="trace-time">{formatTime(t.occurredAt)}</span>
+                <span className="trace-state">{stateLabel(t.fromState)} → <strong>{stateLabel(t.toState)}</strong>{t.actor && <em> · {t.actor}</em>}</span>
+                <span className="trace-duration">{formatDuration(t.durationSeconds)}</span>
+              </div>
+            ))}
+            {!closed && <div className="trace-row trace-current">
+              <span className="trace-time">Ahora</span>
+              <span className="trace-state"><strong>{i.state}</strong> (en curso)</span>
+              <span className="trace-duration">{formatDuration(trace.currentDurationSeconds)}</span>
+            </div>}
+          </div>
+        </>}
         <div className="subtle-label">Asignación</div>
         {closed ? <div className="assignment-box"><strong>Caso {i.state.toLowerCase()}</strong><span>La unidad {i.ambulance} ya no tiene este incidente en su cola.</span></div>
           : i.state === 'Pendiente' || reassigning ? <>

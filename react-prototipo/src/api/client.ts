@@ -102,7 +102,7 @@ export interface PersonnelResponse {
   hasPhoto?: boolean;
 }
 
-const STATE_MAP: Record<string, string> = {
+export const STATE_MAP: Record<string, string> = {
   PENDIENTE: 'Pendiente',
   ASIGNADO: 'Asignado',
   EN_CAMINO: 'En camino',
@@ -325,4 +325,22 @@ export interface TriageQuestionnaireRequest {
   weakPulse?: boolean;
   followsCommands?: boolean;
   canWalk?: boolean;
+}
+export interface TransitionHistoryResponse {
+  id: number | null;
+  fromState: string | null;
+  toState: string;
+  actor: string | null;
+  note: string | null;
+  occurredAt: string;
+  durationSeconds: number | null;
+}
+
+export interface IncidentTraceResponse {
+  incidentId: number | null;
+  nro: string;
+  currentState: string;
+  createdAt: string | null;
+  transitions: TransitionHistoryResponse[];
+  currentDurationSeconds: number | null;
 }

@@ -951,6 +951,18 @@ summary {
   align-items: start;
 }
 
+.guard-load-layout {
+  grid-template-columns: minmax(0, 1fr) minmax(260px, 340px);
+}
+
+.guard-history-panel {
+  grid-column: 1;
+}
+
+.guard-upload-panel {
+  grid-column: 2;
+}
+
 .guard-upload-panel,
 .resource-load-panel {
   display: grid;
@@ -1037,6 +1049,59 @@ summary {
   border: 0;
   text-transform: uppercase;
   font-size: 0.66rem;
+}
+
+.trace-timeline {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 12px;
+}
+
+.trace-row {
+  display: grid;
+  grid-template-columns: 70px 1fr 60px;
+  gap: 8px;
+  align-items: center;
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface-strong);
+  font-size: 0.76rem;
+}
+
+.trace-row.trace-start {
+  border-left: 3px solid var(--accent);
+}
+
+.trace-row.trace-current {
+  border-left: 3px solid #22c55e;
+  background: rgba(34, 197, 94, 0.06);
+}
+
+.trace-time {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.trace-state {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.trace-state em {
+  color: var(--muted);
+  font-style: normal;
+  font-size: 0.7rem;
+}
+
+.trace-duration {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  color: var(--accent);
 }
 
 .guard-actions {
@@ -2423,6 +2488,11 @@ summary::-webkit-details-marker {
   .guard-load-layout,
   .load-resources-grid {
     grid-template-columns: 1fr;
+  }
+
+  .guard-history-panel,
+  .guard-upload-panel {
+    grid-column: auto;
   }
 
   .metrics-filter-row {

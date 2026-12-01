@@ -48,7 +48,7 @@ export function CargaScreen({ model: m, ambulances, personnel }: CargaScreenProp
         {m.guardImportError && <div className="callout import-error">{m.guardImportError}</div>}
         {m.guardPreview.length > 0 && <><div className="section-head"><h3>Vista previa</h3><span className="badge blue">{m.guardPreview.length} filas</span></div><GuardTable shifts={m.guardPreview} /><div className="button-row"><button className="action primary" onClick={m.confirmGuardImport}>Aplicar guardia</button><button className="action" onClick={() => m.setGuardPreview([])}>Descartar</button></div></>}
       </section>
-      <section className="card panel">
+      <section className="card panel guard-history-panel">
         <div className="section-head"><h3>Guardias por día</h3><span className="badge ok">{m.guardShifts.length} turnos</span></div>
         <div className="guard-history-layout">
           <div className="guard-date-list">
