@@ -8,11 +8,12 @@ server {
     gzip on;
     gzip_types text/css application/javascript application/json image/svg+xml;
 
+    resolver ${DNS_RESOLVER} valid=10s;
+
     location /api/realtime/ {
-        proxy_pass ${BACKEND_URL}/api/realtime/;
+        set $backend ${BACKEND_URL};
+        proxy_pass $backend$request_uri;
         proxy_http_version 1.1;
-        proxy_ssl_server_name on;
-        proxy_ssl_verify off;
         proxy_set_header Host $host;
         proxy_set_header X-Real-IP $remote_addr;
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
@@ -28,10 +29,9 @@ server {
     }
 
     location /api/ {
-        proxy_pass ${BACKEND_URL}/api/;
+        set $backend ${BACKEND_URL};
+        proxy_pass $backend$request_uri;
         proxy_http_version 1.1;
-        proxy_ssl_server_name on;
-        proxy_ssl_verify off;
         proxy_set_header Host $host;
         proxy_set_header X-Real-IP $remote_addr;
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
