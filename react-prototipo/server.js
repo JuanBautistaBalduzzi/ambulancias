@@ -34,7 +34,7 @@ app.use('/api', createProxyMiddleware({
 
 app.use(express.static(DIST_DIR));
 
-app.get('*', (req, res) => {
+app.use((req, res) => {
   res.sendFile(path.join(DIST_DIR, 'index.html'));
 });
 
