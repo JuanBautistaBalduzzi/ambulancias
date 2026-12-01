@@ -8,11 +8,8 @@ server {
     gzip on;
     gzip_types text/css application/javascript application/json image/svg+xml;
 
-    resolver 8.8.8.8 valid=10s;
-
     location /api/realtime/ {
-        set $backend ${BACKEND_URL};
-        proxy_pass $backend$request_uri;
+        proxy_pass ${BACKEND_URL}/api/realtime/;
         proxy_http_version 1.1;
         proxy_set_header Host $host;
         proxy_set_header X-Real-IP $remote_addr;
@@ -29,8 +26,7 @@ server {
     }
 
     location /api/ {
-        set $backend ${BACKEND_URL};
-        proxy_pass $backend$request_uri;
+        proxy_pass ${BACKEND_URL}/api/;
         proxy_http_version 1.1;
         proxy_set_header Host $host;
         proxy_set_header X-Real-IP $remote_addr;
