@@ -2,7 +2,7 @@ import { useState, useEffect, useRef } from 'react';
 import type { ChangeEvent } from 'react';
 import { initialLoadDraft, recentCasesSeed } from '../data/carga';
 import { downloadGuardTemplate, readGuardFile } from '../domain/guardExcel';
-import { apiGet, apiPost, mapGuardShift, mapIncident, mapPatient, modeToApi, triageToApi } from '../api/client';
+import { apiGet, apiPost, apiPut, apiDelete, mapGuardShift, mapIncident, mapPatient, modeToApi, triageToApi, transportTypeToApi } from '../api/client';
 import type { GuardShiftResponse, IncidentResponse, PatientSearchResponse } from '../api/client';
 import type { AmbulanceDraft, GuardShift, LoadDraft, LoadStep, LoadTab, PatientRecord, RecentCase } from '../domain/types';
 import type { DispatchModel } from './useDispatch';
@@ -20,6 +20,9 @@ export function useCarga(dispatch: Pick<DispatchModel, 'addAmbulance' | 'applyGu
   const [guardPreview, setGuardPreview] = useState<GuardShift[]>([]);
   const [guardFileName, setGuardFileName] = useState('');
   const [guardImportError, setGuardImportError] = useState('');
+  const [guardError, setGuardError] = useState('');
+  const [editingShift, setEditingShift] = useState<GuardShift | null>(null);
+  const [shiftDraft, setShiftDraft] = useState<{ unitCode: string; personnelName: string; startTime: string; endTime: string; shiftDate: string; endDate: string }>({ unitCode: '', personnelName: '', startTime: '08:00', endTime: '20:00', shiftDate: '', endDate: '' });
   const [ambulanceError, setAmbulanceError] = useState('');
   const [ambulanceDraft, setAmbulanceDraft] = useState(emptyAmbulanceDraft);
 
@@ -97,13 +100,16 @@ export function useCarga(dispatch: Pick<DispatchModel, 'addAmbulance' | 'applyGu
         triageLevel: triageToApi(loadDraft.triageLevel),
         category: modeToApi(loadDraft.mode),
         mode: modeToApi(loadDraft.mode),
-        title: loadDraft.triageNote || loadDraft.hospital || null,
+        title: loadDraft.triageNote || null,
         address: fullAddress || null,
         age: loadDraft.age || null,
         sex: loadDraft.sex || null,
         neighborhood: loadDraft.neighborhood || null,
         zone: loadDraft.zone || null,
         copago: Number(loadDraft.copago) || 0,
+        transportType: loadDraft.mode === 'Traslado' ? transportTypeToApi(loadDraft.transportType) : null,
+        destinationHospital: loadDraft.mode === 'Traslado' ? (loadDraft.hospital || null) : null,
+        needsReturn: loadDraft.mode === 'Traslado' ? loadDraft.needsReturn : false,
       });
       apiGet<IncidentResponse[]>('/incidents')
         .then((list) => {
@@ -165,6 +171,68 @@ export function useCarga(dispatch: Pick<DispatchModel, 'addAmbulance' | 'applyGu
       setGuardImportError('Error al importar la guardia al servidor.');
     }
   };
+  const refetchGuardShifts = () => {
+    apiGet<GuardShiftResponse[]>('/guard-shifts')
+      .then((list) => setGuardShifts(list.map(mapGuardShift)))
+      .catch(() => {});
+  };
+  const addGuardShift = async () => {
+    if (!shiftDraft.unitCode.trim() || !shiftDraft.personnelName.trim() || !shiftDraft.shiftDate) return;
+    setGuardError('');
+    try {
+      await apiPost('/guard-shifts', {
+        unitCode: shiftDraft.unitCode.trim().toUpperCase(),
+        personnelName: shiftDraft.personnelName.trim(),
+        startTime: shiftDraft.startTime,
+        endTime: shiftDraft.endTime || null,
+        shiftDate: shiftDraft.shiftDate,
+        endDate: shiftDraft.endDate || null,
+      });
+      refetchGuardShifts();
+      setShiftDraft({ unitCode: '', personnelName: '', startTime: '08:00', endTime: '20:00', shiftDate: shiftDraft.shiftDate, endDate: '' });
+    } catch {
+      setGuardError('No se pudo crear la guardia.');
+    }
+  };
+  const saveEditShift = async () => {
+    if (!editingShift) return;
+    setGuardError('');
+    try {
+      await apiPut(`/guard-shifts/${editingShift.id}`, {
+        unitCode: shiftDraft.unitCode.trim().toUpperCase(),
+        personnelName: shiftDraft.personnelName.trim(),
+        startTime: shiftDraft.startTime,
+        endTime: shiftDraft.endTime || null,
+        shiftDate: shiftDraft.shiftDate,
+        endDate: shiftDraft.endDate || null,
+      });
+      setEditingShift(null);
+      refetchGuardShifts();
+    } catch {
+      setGuardError('No se pudo actualizar la guardia.');
+    }
+  };
+  const deleteGuardShift = async (id: string) => {
+    setGuardError('');
+    try {
+      await apiDelete(`/guard-shifts/${id}`);
+      refetchGuardShifts();
+    } catch {
+      setGuardError('No se pudo eliminar la guardia.');
+    }
+  };
+  const startEditShift = (shift: GuardShift) => {
+    setEditingShift(shift);
+    setShiftDraft({
+      unitCode: shift.ambulanceId,
+      personnelName: shift.crewMember,
+      startTime: shift.startTime,
+      endTime: shift.endTime ?? '',
+      shiftDate: shift.shiftDate ?? '',
+      endDate: shift.endDate ?? '',
+    });
+  };
+  const cancelEditShift = () => { setEditingShift(null); };
   const addAmbulance = async () => {
     const id = ambulanceDraft.id.trim().toUpperCase();
     if (!id) return;
@@ -194,6 +262,8 @@ export function useCarga(dispatch: Pick<DispatchModel, 'addAmbulance' | 'applyGu
     selectedPatient, matchingPatients, patientSearching, saving, saveError,
     saveNewCase, updateLoadDraft, selectPatient, handleGuardFile,
     confirmGuardImport, downloadGuardTemplate, addAmbulance, openLoadModal, handleLoadStepChange,
+    guardError, editingShift, shiftDraft, setShiftDraft,
+    addGuardShift, saveEditShift, deleteGuardShift, startEditShift, cancelEditShift,
   };
 }
 export type CargaModel = ReturnType<typeof useCarga>;

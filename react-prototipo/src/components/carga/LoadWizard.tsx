@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState, type Dispatch, type SetStateA
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import { loadSteps, symptoms, triageLegend } from '../../data/carga';
-import type { LoadDraft, LoadStep, PatientRecord, TriageLevel } from '../../domain/types';
+import type { LoadDraft, LoadStep, PatientRecord, TriageLevel, TransportType } from '../../domain/types';
 import { ModalBackdrop } from '../shared/ModalBackdrop';
 import { apiPost, type TriageSuggestionResponse, type TriageQuestionnaireRequest } from '../../api/client';
 
@@ -211,6 +211,11 @@ export function LoadWizard({ step, draft, selectedPatient, matchingPatients, pat
             <div className="field-row"><label>Motivo / observación</label><textarea className="form-input text-area" value={draft.triageNote} onChange={(event) => onDraftChange({ triageNote: event.currentTarget.value })} /></div>
           </div> : <div className="wizard-triage-grid">
             <div className="callout">Traslado programado: triage celeste asignado automáticamente.</div>
+            <div className="field-row"><label>Tipo de transporte</label>
+              <div className="triage-color-row">{(['Camilla', 'Sentado', 'Silla de ruedas'] as TransportType[]).map((tt) => (
+                <button key={tt} className={draft.transportType === tt ? 'triage-tag active' : 'triage-tag'} onClick={() => onDraftChange({ transportType: tt })}>{tt}</button>
+              ))}</div>
+            </div>
             <div className="field-row"><label>Hospital destino</label><input className="form-input" value={draft.hospital} onChange={(event) => onDraftChange({ hospital: event.currentTarget.value })} /></div>
             <div className="field-row"><label>Fecha / hora</label><input className="form-input" value={draft.schedule} onChange={(event) => onDraftChange({ schedule: event.currentTarget.value })} /></div>
             <label className="toggle-row"><input type="checkbox" checked={draft.needsReturn} onChange={(event) => onDraftChange({ needsReturn: event.currentTarget.checked })} /><span>Necesita vuelta</span></label>
@@ -220,7 +225,8 @@ export function LoadWizard({ step, draft, selectedPatient, matchingPatients, pat
       </div>}
       {step === 5 && <div className="wizard-grid">
         <div className="card panel wizard-panel"><div className="subtle-label">Revisión</div><div className="preview-box review-box">
-          <div className="preview-row"><span>Paciente</span><strong>{draft.fullName || 'Pendiente'}</strong></div><div className="preview-row"><span>DNI</span><strong>{draft.dni || 'Pendiente'}</strong></div><div className="preview-row"><span>Obra social</span><strong>{draft.obraSocial || 'Pendiente'}</strong></div><div className="preview-row"><span>Afiliado / plan</span><strong>{draft.afiliado || 'Pendiente'} · {draft.plan || 'Pendiente'}</strong></div><div className="preview-row"><span>Copago</span><strong>${draft.copago || '0'}</strong></div><div className="preview-row"><span>Dirección</span><strong>{draft.address || 'Pendiente'}{draft.crossStreet1 ? ` (entre ${draft.crossStreet1} y ${draft.crossStreet2})` : ''}</strong></div><div className="preview-row"><span>Modo</span><strong>{draft.mode}</strong></div><div className="preview-row"><span>Detalle</span><strong>{draft.mode === 'Emergencia' ? `Triage ${draft.triageLevel}` : `Traslado a ${draft.hospital}`}</strong></div>
+          <div className="preview-row"><span>Paciente</span><strong>{draft.fullName || 'Pendiente'}</strong></div><div className="preview-row"><span>DNI</span><strong>{draft.dni || 'Pendiente'}</strong></div><div className="preview-row"><span>Obra social</span><strong>{draft.obraSocial || 'Pendiente'}</strong></div><div className="preview-row"><span>Afiliado / plan</span><strong>{draft.afiliado || 'Pendiente'} · {draft.plan || 'Pendiente'}</strong></div><div className="preview-row"><span>Copago</span><strong>${draft.copago || '0'}</strong></div><div className="preview-row"><span>Dirección</span><strong>{draft.address || 'Pendiente'}{draft.crossStreet1 ? ` (entre ${draft.crossStreet1} y ${draft.crossStreet2})` : ''}</strong></div>          <div className="preview-row"><span>Modo</span><strong>{draft.mode}</strong></div><div className="preview-row"><span>Detalle</span><strong>{draft.mode === 'Emergencia' ? `Triage ${draft.triageLevel}` : `Traslado a ${draft.hospital || '—'}`}</strong></div>
+          {draft.mode === 'Traslado' && <><div className="preview-row"><span>Transporte</span><strong>{draft.transportType || '—'}</strong></div><div className="preview-row"><span>Vuelta</span><strong>{draft.needsReturn ? 'Sí' : 'No'}</strong></div></>}
         </div></div>
         <div className="card panel wizard-panel"><div className="subtle-label">Confirmación</div><div className="callout">{selectedPatient ? 'Paciente registrado: se guarda el caso.' : 'Paciente nuevo: se da de alta y se guarda el caso.'}</div>{saveError && <div className="callout" style={{ borderColor: '#e74c3c', color: '#c0392b' }}>{saveError}</div>}<div className="button-row"><button className="action primary" onClick={onSave} disabled={saving}>{saving ? 'Guardando...' : 'Guardar caso'}</button><button className="action" onClick={() => onStepChange(1)}>Volver a editar</button></div></div>
       </div>}

@@ -8,7 +8,7 @@ export const loadSteps = [
 export const initialLoadDraft = (): LoadDraft => ({
   query: '', selectedPatientId: null, fullName: '', dni: '', obraSocial: '', afiliado: '', plan: '',
   mode: 'Emergencia', triageLevel: 'Amarillo', triageNote: '',
-  hospital: '', schedule: '', needsReturn: false,
+  hospital: '', schedule: '', needsReturn: false, transportType: '',
   address: '', crossStreet1: '', crossStreet2: '', neighborhood: '', zone: '', age: '', sex: '', lat: null, lng: null,
   copago: '0',
 });

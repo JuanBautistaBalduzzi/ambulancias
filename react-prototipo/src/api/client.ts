@@ -23,6 +23,24 @@ export async function apiPost<T>(path: string, body?: unknown): Promise<T> {
   return (await res.json()) as T;
 }
 
+export async function apiPut<T>(path: string, body?: unknown): Promise<T> {
+  const res = await fetch(`${API_BASE}${path}`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+    body: body === undefined ? undefined : JSON.stringify(body),
+  });
+  if (!res.ok) throw new Error(`PUT ${path} → HTTP ${res.status}`);
+  if (res.status === 204) return undefined as T;
+  return (await res.json()) as T;
+}
+
+export async function apiDelete<T>(path: string): Promise<T> {
+  const res = await fetch(`${API_BASE}${path}`, { method: 'DELETE' });
+  if (!res.ok) throw new Error(`DELETE ${path} → HTTP ${res.status}`);
+  if (res.status === 204) return undefined as T;
+  return (await res.json()) as T;
+}
+
 export async function apiUpload(path: string, file: Blob): Promise<void> {
   const form = new FormData();
   form.append('file', file);
@@ -59,6 +77,9 @@ export interface IncidentResponse {
   copago: number | string;
   dispatcher: string | null;
   createdAt: string | null;
+  transportType: string | null;
+  destinationHospital: string | null;
+  needsReturn: boolean;
 }
 
 export interface UnitResponse {
@@ -140,6 +161,9 @@ export function mapIncident(r: IncidentResponse): OperatorIncident {
     horaEnvio: '',
     horaRecepcion: '',
     recursoNecesario: '',
+    transportType: (TRANSPORT_TYPE_MAP[r.transportType ?? ''] ?? '') as OperatorIncident['transportType'],
+    destinationHospital: r.destinationHospital ?? '',
+    needsReturn: r.needsReturn ?? false,
   };
 }
 
@@ -210,6 +234,12 @@ const TRIAGE_TO_API: Record<string, string> = {
 const MODE_TO_API: Record<string, string> = {
   Emergencia: 'EMERGENCIA', Traslado: 'TRASLADO',
 };
+const TRANSPORT_TYPE_MAP: Record<string, string> = {
+  CAMILLA: 'Camilla', SENTADO: 'Sentado', SILLA_DE_RUEDAS: 'Silla de ruedas',
+};
+const TRANSPORT_TYPE_TO_API: Record<string, string> = {
+  'Camilla': 'CAMILLA', 'Sentado': 'SENTADO', 'Silla de ruedas': 'SILLA_DE_RUEDAS',
+};
 
 export function mapPatient(r: PatientSearchResponse): PatientRecord {
   return {
@@ -242,6 +272,9 @@ export function triageToApi(level: string): string {
 
 export function modeToApi(mode: string): string {
   return MODE_TO_API[mode] ?? 'EMERGENCIA';
+}
+export function transportTypeToApi(type: string): string | null {
+  return TRANSPORT_TYPE_TO_API[type] ?? null;
 }
 export interface TriageSuggestionResponse {
   level: string;

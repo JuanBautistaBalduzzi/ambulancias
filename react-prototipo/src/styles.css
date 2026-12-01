@@ -1004,7 +1004,7 @@ summary {
 
 .guard-row {
   display: grid;
-  grid-template-columns: 0.7fr 1.4fr 0.55fr;
+  grid-template-columns: 0.6fr 1.2fr 0.7fr 0.5fr 0.7fr 0.5fr;
   gap: 8px;
   align-items: center;
   min-width: 0;
@@ -1013,6 +1013,15 @@ summary {
   border-radius: 10px;
   background: var(--surface-strong);
   font-size: 0.8rem;
+}
+
+.guard-row:has(.guard-actions) {
+  grid-template-columns: 0.6fr 1.2fr 0.7fr 0.5fr 0.7fr 0.5fr 0.8fr;
+}
+
+.guard-row.editing {
+  border-color: var(--accent);
+  background: rgba(59, 130, 246, 0.06);
 }
 
 .guard-row > * {
@@ -1028,6 +1037,76 @@ summary {
   border: 0;
   text-transform: uppercase;
   font-size: 0.66rem;
+}
+
+.guard-actions {
+  display: flex;
+  gap: 6px;
+}
+
+.guard-history-layout {
+  display: grid;
+  grid-template-columns: 200px 1fr;
+  gap: 16px;
+  align-items: start;
+}
+
+.guard-date-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 500px;
+  overflow-y: auto;
+}
+
+.guard-date-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface-strong);
+  cursor: pointer;
+  font-size: 0.8rem;
+  text-align: left;
+}
+
+.guard-date-item:hover {
+  border-color: var(--accent);
+}
+
+.guard-date-item.active {
+  border-color: var(--accent);
+  background: rgba(59, 130, 246, 0.08);
+}
+
+.guard-day-detail {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.guard-shift-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+}
+
+.action.small {
+  padding: 4px 10px;
+  font-size: 0.72rem;
+  border-radius: 7px;
+}
+
+.action.small.danger {
+  color: var(--danger);
+  border-color: rgba(191, 77, 77, 0.3);
 }
 
 .resource-form-grid {
@@ -2414,6 +2493,10 @@ summary::-webkit-details-marker {
 
   .resource-form-grid,
   .guard-row {
+    grid-template-columns: 1fr;
+  }
+
+  .guard-history-layout {
     grid-template-columns: 1fr;
   }
 

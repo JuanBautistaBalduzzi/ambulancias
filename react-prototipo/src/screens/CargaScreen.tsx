@@ -1,4 +1,5 @@
-import type { Ambulance } from '../domain/types';
+import { useState } from 'react';
+import type { Ambulance, GuardShift } from '../domain/types';
 import type { CargaModel } from '../hooks/useCarga';
 import { AmbulancePanel } from '../components/carga/AmbulancePanel';
 import { GuardTable } from '../components/carga/GuardTable';
@@ -8,8 +9,27 @@ import { RecentCasesTable } from '../components/carga/RecentCasesTable';
 import { PageHeader } from '../components/shared/PageHeader';
 import type { Personnel } from '../types/personnel';
 
+function groupByDate(shifts: GuardShift[]): Record<string, GuardShift[]> {
+  const groups: Record<string, GuardShift[]> = {};
+  for (const s of shifts) {
+    const key = s.shiftDate ?? 'Sin fecha';
+    if (!groups[key]) groups[key] = [];
+    groups[key].push(s);
+  }
+  return groups;
+}
+
 export interface CargaScreenProps { model: CargaModel; ambulances: Ambulance[]; personnel: Personnel[] }
 export function CargaScreen({ model: m, ambulances, personnel }: CargaScreenProps) {
+  const [selectedDate, setSelectedDate] = useState<string>('');
+  const shiftsByDate = groupByDate(m.guardShifts);
+  const dates = Object.keys(shiftsByDate).sort((a, b) => b.localeCompare(a));
+  const activeDate = selectedDate || dates[0] || '';
+  const shiftsForDate = activeDate ? shiftsByDate[activeDate] ?? [] : [];
+  const isEditing = !!m.editingShift;
+
+  const setDraftField = (field: string, value: string) => m.setShiftDraft((current) => ({ ...current, [field]: value }));
+
   return <section className="page-stack">
     {m.loadTab === 'casos' && <div className="load-cases-layout">
       <PageHeader
@@ -28,7 +48,47 @@ export function CargaScreen({ model: m, ambulances, personnel }: CargaScreenProp
         {m.guardImportError && <div className="callout import-error">{m.guardImportError}</div>}
         {m.guardPreview.length > 0 && <><div className="section-head"><h3>Vista previa</h3><span className="badge blue">{m.guardPreview.length} filas</span></div><GuardTable shifts={m.guardPreview} /><div className="button-row"><button className="action primary" onClick={m.confirmGuardImport}>Aplicar guardia</button><button className="action" onClick={() => m.setGuardPreview([])}>Descartar</button></div></>}
       </section>
-      <section className="card panel"><div className="section-head"><h3>Guardia vigente</h3><span className="badge ok">{m.guardShifts.length} unidades</span></div><GuardTable shifts={m.guardShifts} timeLabel="Ingreso" /></section>
+      <section className="card panel">
+        <div className="section-head"><h3>Guardias por día</h3><span className="badge ok">{m.guardShifts.length} turnos</span></div>
+        <div className="guard-history-layout">
+          <div className="guard-date-list">
+            {dates.length === 0 && <div className="callout">No hay guardias cargadas.</div>}
+            {dates.map((date) => (
+              <button key={date} className={date === activeDate ? 'guard-date-item active' : 'guard-date-item'} onClick={() => { setSelectedDate(date); m.cancelEditShift(); }}>
+                <strong>{date}</strong>
+                <span>{shiftsByDate[date].length} turnos</span>
+              </button>
+            ))}
+          </div>
+          <div className="guard-day-detail">
+            {activeDate && <>
+              <div className="section-head"><h3>{activeDate}</h3><span className="badge blue">{shiftsForDate.length} turnos</span></div>
+              {m.guardError && <div className="callout import-error">{m.guardError}</div>}
+              <GuardTable shifts={shiftsForDate} timeLabel="Inicio" onEdit={m.startEditShift} onDelete={m.deleteGuardShift} editingId={m.editingShift?.id} />
+              <div className="guard-shift-form">
+                <div className="section-head"><h4>{isEditing ? 'Editar turno' : 'Agregar turno'}</h4></div>
+                <div className="wizard-cross-streets">
+                  <div className="field-row"><label>Unidad</label><input className="form-input" value={m.shiftDraft.unitCode} onChange={(e) => setDraftField('unitCode', e.currentTarget.value)} placeholder="Ej: A01" /></div>
+                  <div className="field-row"><label>Ambulanciero</label><input className="form-input" value={m.shiftDraft.personnelName} onChange={(e) => setDraftField('personnelName', e.currentTarget.value)} placeholder="Ej: Juan Pérez" /></div>
+                </div>
+                <div className="wizard-cross-streets">
+                  <div className="field-row"><label>Inicio</label><input className="form-input" type="time" value={m.shiftDraft.startTime} onChange={(e) => setDraftField('startTime', e.currentTarget.value)} /></div>
+                  <div className="field-row"><label>Fin</label><input className="form-input" type="time" value={m.shiftDraft.endTime} onChange={(e) => setDraftField('endTime', e.currentTarget.value)} /></div>
+                </div>
+                <div className="wizard-cross-streets">
+                  <div className="field-row"><label>Día inicio</label><input className="form-input" type="date" value={m.shiftDraft.shiftDate} onChange={(e) => setDraftField('shiftDate', e.currentTarget.value)} /></div>
+                  <div className="field-row"><label>Día fin</label><input className="form-input" type="date" value={m.shiftDraft.endDate} onChange={(e) => setDraftField('endDate', e.currentTarget.value)} /></div>
+                </div>
+                <div className="button-row">
+                  {isEditing
+                    ? <><button className="action primary" onClick={m.saveEditShift}>Guardar cambios</button><button className="action" onClick={m.cancelEditShift}>Cancelar</button></>
+                    : <button className="action primary" onClick={m.addGuardShift}>Agregar turno</button>}
+                </div>
+              </div>
+            </>}
+          </div>
+        </div>
+      </section>
     </div>}
     {m.loadTab === 'recursos' && <div className="load-resources-grid">
       <PersonnelPanel personnel={personnel} />
