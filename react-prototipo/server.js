@@ -12,6 +12,8 @@ const DIST_DIR = path.join(__dirname, 'dist');
 
 const app = express();
 
+console.log(`Starting proxy → ${BACKEND_URL}`);
+
 app.use('/api/realtime', createProxyMiddleware({
   target: BACKEND_URL,
   changeOrigin: true,
