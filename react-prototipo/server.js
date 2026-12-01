@@ -15,7 +15,7 @@ const app = express();
 console.log(`Starting proxy → ${BACKEND_URL}`);
 
 app.use('/api/realtime', createProxyMiddleware({
-  target: BACKEND_URL,
+  target: BACKEND_URL + '/api',
   changeOrigin: true,
   selfHandleResponse: false,
   headers: { Connection: 'keep-alive' },
@@ -25,7 +25,7 @@ app.use('/api/realtime', createProxyMiddleware({
 }));
 
 app.use('/api', createProxyMiddleware({
-  target: BACKEND_URL,
+  target: BACKEND_URL + '/api',
   changeOrigin: true,
   onProxyReq: (proxyReq) => {
     proxyReq.setHeader('X-Forwarded-Proto', 'https');
