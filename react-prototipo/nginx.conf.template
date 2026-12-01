@@ -8,7 +8,7 @@ server {
     gzip on;
     gzip_types text/css application/javascript application/json image/svg+xml;
 
-    resolver 127.0.0.11 valid=10s;
+    resolver 8.8.8.8 valid=10s;
 
     location /api/realtime/ {
         set $backend ${BACKEND_URL};
