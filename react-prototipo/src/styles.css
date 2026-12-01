@@ -957,10 +957,12 @@ summary {
 
 .guard-history-panel {
   grid-column: 1;
+  grid-row: 1;
 }
 
 .guard-upload-panel {
   grid-column: 2;
+  grid-row: 1;
 }
 
 .guard-upload-panel,

@@ -42,12 +42,6 @@ export function CargaScreen({ model: m, ambulances, personnel }: CargaScreenProp
       <RecentCasesTable cases={m.recentCases} />
     </div>}
     {m.loadTab === 'guardia' && <div className="guard-load-layout">
-      <section className="card panel guard-upload-panel">
-        <div className="section-head"><div><h3>Carga de guardia</h3><p>Importá la unidad, el ambulanciero y la hora de inicio.</p></div><button className="action" onClick={m.downloadGuardTemplate}>Descargar plantilla</button></div>
-        <label className="excel-dropzone"><input type="file" accept=".xlsx,.xls" onChange={m.handleGuardFile} /><strong>{m.guardFileName || 'Seleccionar archivo Excel'}</strong><span>Columnas requeridas: Unidad, Ambulanciero, Hora</span></label>
-        {m.guardImportError && <div className="callout import-error">{m.guardImportError}</div>}
-        {m.guardPreview.length > 0 && <><div className="section-head"><h3>Vista previa</h3><span className="badge blue">{m.guardPreview.length} filas</span></div><GuardTable shifts={m.guardPreview} /><div className="button-row"><button className="action primary" onClick={m.confirmGuardImport}>Aplicar guardia</button><button className="action" onClick={() => m.setGuardPreview([])}>Descartar</button></div></>}
-      </section>
       <section className="card panel guard-history-panel">
         <div className="section-head"><h3>Guardias por día</h3><span className="badge ok">{m.guardShifts.length} turnos</span></div>
         <div className="guard-history-layout">
@@ -88,6 +82,12 @@ export function CargaScreen({ model: m, ambulances, personnel }: CargaScreenProp
             </>}
           </div>
         </div>
+      </section>
+      <section className="card panel guard-upload-panel">
+        <div className="section-head"><div><h3>Carga de guardia</h3><p>Importá la unidad, el ambulanciero y la hora de inicio.</p></div><button className="action" onClick={m.downloadGuardTemplate}>Descargar plantilla</button></div>
+        <label className="excel-dropzone"><input type="file" accept=".xlsx,.xls" onChange={m.handleGuardFile} /><strong>{m.guardFileName || 'Seleccionar archivo Excel'}</strong><span>Columnas requeridas: Unidad, Ambulanciero, Hora</span></label>
+        {m.guardImportError && <div className="callout import-error">{m.guardImportError}</div>}
+        {m.guardPreview.length > 0 && <><div className="section-head"><h3>Vista previa</h3><span className="badge blue">{m.guardPreview.length} filas</span></div><GuardTable shifts={m.guardPreview} /><div className="button-row"><button className="action primary" onClick={m.confirmGuardImport}>Aplicar guardia</button><button className="action" onClick={() => m.setGuardPreview([])}>Descartar</button></div></>}
       </section>
     </div>}
     {m.loadTab === 'recursos' && <div className="load-resources-grid">
