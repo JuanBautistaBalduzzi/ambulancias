@@ -80,6 +80,21 @@ export interface IncidentResponse {
   transportType: string | null;
   destinationHospital: string | null;
   needsReturn: boolean;
+  eta?: string | null;
+  queuePosition?: number | null;
+  etaSource?: string | null;
+  etaProvisional?: boolean;
+}
+
+export interface UnitPositionResponse {
+  ambulanceId: number;
+  unitCode: string;
+  latitude: number;
+  longitude: number;
+  state: string;
+  queueDepth: number;
+  etaMinutes: number | null;
+  stale: boolean;
 }
 
 export interface UnitResponse {
@@ -90,6 +105,9 @@ export interface UnitResponse {
   crew?: CrewSummary;
   personnelId?: number | null;
   personnelName?: string | null;
+  state?: string;
+  queueDepth?: number;
+  activeIncidentId?: number | null;
 }
 
 export interface PersonnelResponse {
@@ -146,7 +164,7 @@ export function mapIncident(r: IncidentResponse): OperatorIncident {
     category: (CATEGORY_MAP[r.category] ?? r.category) as OperatorIncident['category'],
     delay: 0,
     ambulance: r.ambulanceId ? String(r.ambulanceId) : 'Sin asignar',
-    eta: '',
+    eta: r.eta ?? '',
     state: (STATE_MAP[r.state] ?? 'Pendiente') as OperatorIncident['state'],
     note: r.note ?? '',
     sexo: (r.sex === 'F' ? 'F' : 'M') as OperatorIncident['sexo'],
@@ -174,11 +192,15 @@ export function mapUnit(r: UnitResponse): Ambulance {
     if (r.crew.medicoName) crewParts.push(`Méd: ${r.crew.medicoName}`);
     if (r.crew.enfermeroName) crewParts.push(`Enf: ${r.crew.enfermeroName}`);
   }
+  const AMBULANCE_STATE_MAP: Record<string, Ambulance['state']> = {
+    DISPONIBLE: 'Disponible', EN_SERVICIO: 'En servicio', EN_CAMINO: 'En camino',
+    RESERVADA: 'Reservada', FUERA_DE_SERVICIO: 'Fuera de servicio',
+  };
   return {
     id: r.unitCode,
     name: r.unitCode,
     zone: r.zone ?? 'Centro',
-    state: 'Disponible',
+    state: AMBULANCE_STATE_MAP[r.state ?? 'DISPONIBLE'] ?? 'Disponible',
     eta: r.eta ?? '10m',
     crew: crewParts.join(' · ') || (r.personnelName ?? ''),
   };
