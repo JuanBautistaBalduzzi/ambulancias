@@ -240,6 +240,16 @@ const TRANSPORT_TYPE_MAP: Record<string, string> = {
 const TRANSPORT_TYPE_TO_API: Record<string, string> = {
   'Camilla': 'CAMILLA', 'Sentado': 'SENTADO', 'Silla de ruedas': 'SILLA_DE_RUEDAS',
 };
+const COMPLEJIDAD_TO_API: Record<string, string> = {
+  'Común sin médico': 'COMUN_SIN_MEDICO',
+  'Común con médico': 'COMUN_CON_MEDICO',
+  'UTIM': 'UTIM',
+  'UTIM respirado': 'UTIM_RESPIRADO',
+  'Común pediátrica': 'COMUN_PEDIATRICA',
+  'UTIM pediátrica': 'UTIM_PEDIATRICA',
+  'Común neonatal': 'COMUN_NEONATAL',
+  'UTIM neonatal': 'UTIM_NEONATAL',
+};
 
 export function mapPatient(r: PatientSearchResponse): PatientRecord {
   return {
@@ -275,6 +285,9 @@ export function modeToApi(mode: string): string {
 }
 export function transportTypeToApi(type: string): string | null {
   return TRANSPORT_TYPE_TO_API[type] ?? null;
+}
+export function complejidadToApi(type: string): string | null {
+  return COMPLEJIDAD_TO_API[type] ?? null;
 }
 export interface TriageSuggestionResponse {
   level: string;

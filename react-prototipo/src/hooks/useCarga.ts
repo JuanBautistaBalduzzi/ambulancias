@@ -2,7 +2,7 @@ import { useState, useEffect, useRef } from 'react';
 import type { ChangeEvent } from 'react';
 import { initialLoadDraft, recentCasesSeed } from '../data/carga';
 import { downloadGuardTemplate, readGuardFile } from '../domain/guardExcel';
-import { apiGet, apiPost, apiPut, apiDelete, mapGuardShift, mapIncident, mapPatient, modeToApi, triageToApi, transportTypeToApi } from '../api/client';
+import { apiGet, apiPost, apiPut, apiDelete, mapGuardShift, mapIncident, mapPatient, modeToApi, triageToApi, transportTypeToApi, complejidadToApi } from '../api/client';
 import type { GuardShiftResponse, IncidentResponse, PatientSearchResponse } from '../api/client';
 import type { AmbulanceDraft, GuardShift, LoadDraft, LoadStep, LoadTab, PatientRecord, RecentCase } from '../domain/types';
 import type { DispatchModel } from './useDispatch';
@@ -107,7 +107,10 @@ export function useCarga(dispatch: Pick<DispatchModel, 'addAmbulance' | 'applyGu
         neighborhood: loadDraft.neighborhood || null,
         zone: loadDraft.zone || null,
         copago: Number(loadDraft.copago) || 0,
-        transportType: loadDraft.mode === 'Traslado' ? transportTypeToApi(loadDraft.transportType) : null,
+        complexity: loadDraft.mode === 'Traslado' ? complejidadToApi(loadDraft.complejidad) : null,
+        transportType: loadDraft.mode === 'Traslado'
+          ? (loadDraft.complejidad === 'Común sin médico' ? transportTypeToApi(loadDraft.transportType) : 'CAMILLA')
+          : null,
         destinationHospital: loadDraft.mode === 'Traslado' ? (loadDraft.hospital || null) : null,
         needsReturn: loadDraft.mode === 'Traslado' ? loadDraft.needsReturn : false,
       });

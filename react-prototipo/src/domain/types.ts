@@ -3,6 +3,7 @@ export type LoadStep = 1 | 2 | 3 | 4 | 5;
 export type LoadTab = 'casos' | 'guardia' | 'recursos';
 export type ServiceMode = 'Emergencia' | 'Traslado';
 export type TransportType = 'Camilla' | 'Sentado' | 'Silla de ruedas';
+export type Complejidad = 'Común sin médico' | 'Común con médico' | 'UTIM' | 'UTIM respirado' | 'Común pediátrica' | 'UTIM pediátrica' | 'Común neonatal' | 'UTIM neonatal';
 export type TriageLevel = 'Rojo fuerte' | 'Rojo suave' | 'Violeta' | 'Amarillo' | 'Celeste' | 'Verde' | 'Negro';
 export type OperatorTab = 'incidentes' | 'monitoreo' | 'recursos';
 export type MetricsTab = 'operacion' | 'ambulancias';
@@ -21,7 +22,7 @@ export interface LoadDraft {
   query: string; selectedPatientId: string | null; fullName: string; dni: string;
   obraSocial: string; afiliado: string; plan: string; mode: ServiceMode;
   triageLevel: TriageLevel; triageNote: string; hospital: string; schedule: string;
-  needsReturn: boolean; transportType: TransportType | ''; address: string; crossStreet1: string; crossStreet2: string;
+  needsReturn: boolean; transportType: TransportType | ''; complejidad: Complejidad | ''; address: string; crossStreet1: string; crossStreet2: string;
   neighborhood: string; zone: string; age: string; sex: string; lat: number | null; lng: number | null;
   copago: string;
 }
