@@ -77,6 +77,10 @@ export interface IncidentResponse {
   copago: number | string;
   dispatcher: string | null;
   createdAt: string | null;
+  assignedMedic?: string | null;
+  assignedAt?: string | null;
+  arrivedAt?: string | null;
+  finalizedAt?: string | null;
   transportType: string | null;
   destinationHospital: string | null;
   needsReturn: boolean;
@@ -150,6 +154,17 @@ export const STATE_TO_API: Record<string, string> = Object.fromEntries(
   Object.entries(STATE_MAP).map(([api, front]) => [front, api]),
 );
 
+function formatAtencionDuration(start: string, end: string): string {
+  const seconds = Math.floor((new Date(end).getTime() - new Date(start).getTime()) / 1000);
+  if (seconds < 60) return `${seconds}s`;
+  const m = Math.floor(seconds / 60);
+  const s = seconds % 60;
+  if (m < 60) return s > 0 ? `${m}m ${s}s` : `${m}m`;
+  const h = Math.floor(m / 60);
+  const remM = m % 60;
+  return remM > 0 ? `${h}h ${remM}m` : `${h}h`;
+}
+
 export function mapIncident(r: IncidentResponse): OperatorIncident {
   const time = r.createdAt ? new Date(r.createdAt).toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' }) : '';
   return {
@@ -176,8 +191,13 @@ export function mapIncident(r: IncidentResponse): OperatorIncident {
     telefono: '',
     receptor: '',
     despachador: r.dispatcher ?? '',
-    horaEnvio: '',
-    horaRecepcion: '',
+    horaEnvio: r.assignedAt ? new Date(r.assignedAt).toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' }) : '',
+    horaRecepcion: r.createdAt ? new Date(r.createdAt).toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' }) : '',
+    horaDespacho: r.assignedAt ? new Date(r.assignedAt).toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' }) : '',
+    horaLlegada: r.arrivedAt ? new Date(r.arrivedAt).toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' }) : '',
+    horaFinalizacion: r.finalizedAt ? new Date(r.finalizedAt).toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' }) : '',
+    medicoAsignado: r.assignedMedic ?? '',
+    tiempoAtencion: r.arrivedAt && r.finalizedAt ? formatAtencionDuration(r.arrivedAt, r.finalizedAt) : '',
     recursoNecesario: '',
     transportType: (TRANSPORT_TYPE_MAP[r.transportType ?? ''] ?? '') as OperatorIncident['transportType'],
     destinationHospital: r.destinationHospital ?? '',

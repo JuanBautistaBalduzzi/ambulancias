@@ -35,6 +35,7 @@ export interface OperatorIncident {
   note: string; sexo: 'F' | 'M'; triageColor: TriageLevel; obraSocial: string;
   afiliado: string; plan: string; copago: string; telefono: string; receptor: string;
   despachador: string; horaEnvio: string; horaRecepcion: string; recursoNecesario: string;
+  horaDespacho: string; horaLlegada: string; horaFinalizacion: string; medicoAsignado: string; tiempoAtencion: string;
   transportType: TransportType | ''; destinationHospital: string; needsReturn: boolean;
 }
 export type IncidentSortColumn = 'category' | 'nro' | 'domicilio' | 'title' | 'edad' | 'barrio' | 'ambulance' | 'delay' | 'state';
