@@ -24,6 +24,6 @@ export function OperadorScreen({ model: m, connectionState = 'connected' }: Oper
       <div className="card panel"><div className="section-head"><h3>Estado de flota</h3><span className="badge">Resumen</span></div><div className="stack">{m.ambulances.map((ambulance) => <div className="resource-row" key={ambulance.id}><strong>{ambulance.name}</strong><span>{ambulance.crew || ambulance.zone}</span><span>{ambulance.state}</span><span>{ambulance.eta}</span></div>)}</div></div>
     </div>}
     {m.operatorTab === 'recursos' && <ResourceQueues {...m} />}
-    {m.caseModalIncident && <IncidentModal incident={m.caseModalIncident} ambulances={m.ambulances} selectedAmbulanceId={m.selectedAmbulanceId} reassigning={m.reassigning} onSelectAmbulance={m.setSelectedAmbulanceId} onReassigningChange={m.setReassigning} onConfirmAssignment={m.confirmAssignment} onMarkEnRoute={m.markEnRoute} onClose={m.closeCaseModal} />}
+    {m.caseModalIncident && <IncidentModal incident={m.caseModalIncident} ambulances={m.ambulances} selectedAmbulanceId={m.selectedAmbulanceId} reassigning={m.reassigning} onSelectAmbulance={m.setSelectedAmbulanceId} onReassigningChange={m.setReassigning} onConfirmAssignment={m.confirmAssignment} onMarkEnRoute={m.markEnRoute} onSetState={(state) => m.setIncidentState(m.caseModalIncident!.id, state)} onClose={m.closeCaseModal} />}
   </section>;
 }

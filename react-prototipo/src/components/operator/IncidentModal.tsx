@@ -28,9 +28,9 @@ function stateLabel(apiState: string | null): string {
 export interface IncidentModalProps {
   incident: OperatorIncident; ambulances: Ambulance[]; selectedAmbulanceId: string; reassigning: boolean;
   onSelectAmbulance: (id: string) => void; onReassigningChange: (value: boolean) => void;
-  onConfirmAssignment: () => void; onMarkEnRoute: () => void; onClose: () => void;
+  onConfirmAssignment: () => void; onMarkEnRoute: () => void; onSetState: (state: OperatorIncident['state']) => void; onClose: () => void;
 }
-export function IncidentModal({ incident: i, ambulances, selectedAmbulanceId, reassigning, onSelectAmbulance, onReassigningChange, onConfirmAssignment, onMarkEnRoute, onClose }: IncidentModalProps) {
+export function IncidentModal({ incident: i, ambulances, selectedAmbulanceId, reassigning, onSelectAmbulance, onReassigningChange, onConfirmAssignment, onMarkEnRoute, onSetState, onClose }: IncidentModalProps) {
   const [trace, setTrace] = useState<IncidentTraceResponse | null>(null);
   const closed = i.state === 'Cancelado' || i.state === 'Finalizado';
 
@@ -88,7 +88,7 @@ export function IncidentModal({ incident: i, ambulances, selectedAmbulanceId, re
             <div className="button-row assignment-actions"><button className="action primary" onClick={onConfirmAssignment}>Asignar elegida</button>{i.state !== 'Pendiente' && <button className="action" onClick={() => onReassigningChange(false)}>Cancelar cambio</button>}</div>
           </> : <>
             <div className="assignment-box"><strong>Móvil asignado: {i.ambulance}</strong><span>Estado {i.state}</span></div>
-            <div className="button-row assignment-actions"><button className="action" onClick={() => onReassigningChange(true)}>Reasignar móvil</button>{i.state === 'Asignado' && <button className="action primary" onClick={onMarkEnRoute}>Marcar en camino</button>}</div>
+            <div className="button-row assignment-actions"><button className="action" onClick={() => onReassigningChange(true)}>Reasignar móvil</button>{i.state === 'Asignado' && <button className="action primary" onClick={onMarkEnRoute}>Marcar en camino</button>}{i.state === 'En camino' && <button className="action primary" onClick={() => onSetState('En domicilio')}>Marcar en domicilio</button>}{i.state === 'En domicilio' && <><button className="action primary" onClick={() => onSetState('En servicio')}>Marcar en servicio</button><button className="action danger" onClick={() => onSetState('Finalizado')}>Finalizar</button></>}{i.state === 'En servicio' && <button className="action danger" onClick={() => onSetState('Finalizado')}>Finalizar</button>}</div>
           </>}
         <div className="button-row assignment-actions"><button className="action" onClick={onClose}>Cerrar</button></div>
       </div>

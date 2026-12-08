@@ -126,7 +126,7 @@ export function useDispatch() {
   };
   const markEnRoute = () => {
     if (!caseModalIncident) return;
-    setOperatorIncidents((current) => current.map((incident) => incident.id === caseModalIncident.id ? { ...incident, state: 'En camino' } : incident));
+    setIncidentState(caseModalIncident.id, 'En camino');
   };
   const addAmbulance = (draft: AmbulanceDraft) => {
     const id = draft.id.trim().toUpperCase();

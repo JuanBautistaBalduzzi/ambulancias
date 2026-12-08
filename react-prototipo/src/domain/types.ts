@@ -31,7 +31,7 @@ export interface OperatorIncident {
   edad: string; barrio: string; zone: string;
   category: 'Emergencia' | 'Traslado' | 'Programado';
   delay: number; ambulance: string; eta: string;
-  state: 'Pendiente' | 'Asignado' | 'En camino' | 'Finalizado' | 'Cancelado';
+  state: 'Pendiente' | 'Asignado' | 'En camino' | 'En domicilio' | 'En servicio' | 'Finalizado' | 'Cancelado';
   note: string; sexo: 'F' | 'M'; triageColor: TriageLevel; obraSocial: string;
   afiliado: string; plan: string; copago: string; telefono: string; receptor: string;
   despachador: string; horaEnvio: string; horaRecepcion: string; recursoNecesario: string;

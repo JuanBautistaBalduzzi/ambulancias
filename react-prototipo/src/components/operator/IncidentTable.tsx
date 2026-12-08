@@ -40,7 +40,7 @@ export function IncidentTable(p: IncidentTableProps) {
           onClick={(event) => { event.stopPropagation(); p.setIncidentMenuId((current) => current === incident.id ? null : incident.id); }}
           onDoubleClick={(event) => event.stopPropagation()}>⋮</button>
         {p.incidentMenuId === incident.id && <span className="incident-status-menu" onClick={(event) => event.stopPropagation()} onDoubleClick={(event) => event.stopPropagation()}>
-          {(['Pendiente', 'Asignado', 'En camino', 'Finalizado', 'Cancelado'] as const).map((state) => <button key={state} className={state === 'Cancelado' ? 'danger-action' : undefined} onClick={() => p.setIncidentState(incident.id, state)}>{state === 'Cancelado' ? 'Cancelar' : state}</button>)}
+          {(['Pendiente', 'Asignado', 'En camino', 'En domicilio', 'En servicio', 'Finalizado', 'Cancelado'] as const).map((state) => <button key={state} className={state === 'Cancelado' ? 'danger-action' : undefined} onClick={() => p.setIncidentState(incident.id, state)}>{state === 'Cancelado' ? 'Cancelar' : state}</button>)}
         </span>}
       </span>
       {incident.id === p.expandedIncidentId && <div className="incident-expanded-details">
