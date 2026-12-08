@@ -3,7 +3,7 @@ import type { ChangeEvent } from 'react';
 import { initialLoadDraft, recentCasesSeed } from '../data/carga';
 import { downloadGuardTemplate, readGuardFile } from '../domain/guardExcel';
 import { apiGet, apiPost, apiPut, apiDelete, mapGuardShift, mapIncident, mapPatient, modeToApi, triageToApi, transportTypeToApi, complejidadToApi } from '../api/client';
-import type { GuardShiftResponse, IncidentResponse, PatientSearchResponse } from '../api/client';
+import type { GuardShiftResponse, IncidentResponse, PatientSearchResponse, GuardShiftCatalogResponse } from '../api/client';
 import type { AmbulanceDraft, GuardShift, LoadDraft, LoadStep, LoadTab, PatientRecord, RecentCase } from '../domain/types';
 import type { DispatchModel } from './useDispatch';
 
@@ -22,7 +22,8 @@ export function useCarga(dispatch: Pick<DispatchModel, 'addAmbulance' | 'applyGu
   const [guardImportError, setGuardImportError] = useState('');
   const [guardError, setGuardError] = useState('');
   const [editingShift, setEditingShift] = useState<GuardShift | null>(null);
-  const [shiftDraft, setShiftDraft] = useState<{ unitCode: string; personnelName: string; startTime: string; endTime: string; shiftDate: string; endDate: string }>({ unitCode: '', personnelName: '', startTime: '08:00', endTime: '20:00', shiftDate: '', endDate: '' });
+  const [shiftDraft, setShiftDraft] = useState<{ ambulanceId: string; personnelId: string; startTime: string; endTime: string; shiftDate: string; endDate: string }>({ ambulanceId: '', personnelId: '', startTime: '08:00', endTime: '20:00', shiftDate: '', endDate: '' });
+  const [catalog, setCatalog] = useState<GuardShiftCatalogResponse>({ ambulances: [], personnel: [] });
   const [ambulanceError, setAmbulanceError] = useState('');
   const [ambulanceDraft, setAmbulanceDraft] = useState(emptyAmbulanceDraft);
 
@@ -67,6 +68,12 @@ export function useCarga(dispatch: Pick<DispatchModel, 'addAmbulance' | 'applyGu
   useEffect(() => {
     apiGet<GuardShiftResponse[]>('/guard-shifts')
       .then((list) => setGuardShifts(list.map(mapGuardShift)))
+      .catch(() => {});
+  }, []);
+
+  useEffect(() => {
+    apiGet<GuardShiftCatalogResponse>('/guard-shifts/catalog')
+      .then(setCatalog)
       .catch(() => {});
   }, []);
 
@@ -180,19 +187,19 @@ export function useCarga(dispatch: Pick<DispatchModel, 'addAmbulance' | 'applyGu
       .catch(() => {});
   };
   const addGuardShift = async () => {
-    if (!shiftDraft.unitCode.trim() || !shiftDraft.personnelName.trim() || !shiftDraft.shiftDate) return;
+    if (!shiftDraft.ambulanceId || !shiftDraft.personnelId || !shiftDraft.shiftDate) return;
     setGuardError('');
     try {
       await apiPost('/guard-shifts', {
-        unitCode: shiftDraft.unitCode.trim().toUpperCase(),
-        personnelName: shiftDraft.personnelName.trim(),
+        ambulanceId: Number(shiftDraft.ambulanceId),
+        personnelId: Number(shiftDraft.personnelId),
         startTime: shiftDraft.startTime,
         endTime: shiftDraft.endTime || null,
         shiftDate: shiftDraft.shiftDate,
         endDate: shiftDraft.endDate || null,
       });
       refetchGuardShifts();
-      setShiftDraft({ unitCode: '', personnelName: '', startTime: '08:00', endTime: '20:00', shiftDate: shiftDraft.shiftDate, endDate: '' });
+      setShiftDraft({ ambulanceId: '', personnelId: '', startTime: '08:00', endTime: '20:00', shiftDate: shiftDraft.shiftDate, endDate: '' });
     } catch {
       setGuardError('No se pudo crear la guardia.');
     }
@@ -202,8 +209,8 @@ export function useCarga(dispatch: Pick<DispatchModel, 'addAmbulance' | 'applyGu
     setGuardError('');
     try {
       await apiPut(`/guard-shifts/${editingShift.id}`, {
-        unitCode: shiftDraft.unitCode.trim().toUpperCase(),
-        personnelName: shiftDraft.personnelName.trim(),
+        ambulanceId: Number(shiftDraft.ambulanceId),
+        personnelId: Number(shiftDraft.personnelId),
         startTime: shiftDraft.startTime,
         endTime: shiftDraft.endTime || null,
         shiftDate: shiftDraft.shiftDate,
@@ -227,8 +234,8 @@ export function useCarga(dispatch: Pick<DispatchModel, 'addAmbulance' | 'applyGu
   const startEditShift = (shift: GuardShift) => {
     setEditingShift(shift);
     setShiftDraft({
-      unitCode: shift.ambulanceId,
-      personnelName: shift.crewMember,
+      ambulanceId: shift.ambulanceIdNumeric ? String(shift.ambulanceIdNumeric) : '',
+      personnelId: shift.personnelIdNumeric ? String(shift.personnelIdNumeric) : '',
       startTime: shift.startTime,
       endTime: shift.endTime ?? '',
       shiftDate: shift.shiftDate ?? '',
@@ -265,7 +272,7 @@ export function useCarga(dispatch: Pick<DispatchModel, 'addAmbulance' | 'applyGu
     selectedPatient, matchingPatients, patientSearching, saving, saveError,
     saveNewCase, updateLoadDraft, selectPatient, handleGuardFile,
     confirmGuardImport, downloadGuardTemplate, addAmbulance, openLoadModal, handleLoadStepChange,
-    guardError, editingShift, shiftDraft, setShiftDraft,
+    guardError, editingShift, shiftDraft, setShiftDraft, catalog,
     addGuardShift, saveEditShift, deleteGuardShift, startEditShift, cancelEditShift,
   };
 }

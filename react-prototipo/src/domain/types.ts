@@ -49,7 +49,7 @@ export interface AmbulanceCrewMember {
   id: string; name: string; document: string; license: string; phone: string;
   state: 'Activo' | 'Inactivo';
 }
-export interface GuardShift { id: string; ambulanceId: string; crewMember: string; startTime: string; endTime?: string; shiftDate?: string; endDate?: string; crewDni?: string; crewRole?: string }
+export interface GuardShift { id: string; ambulanceId: string; crewMember: string; startTime: string; endTime?: string; shiftDate?: string; endDate?: string; crewDni?: string; crewRole?: string; ambulanceIdNumeric?: number; personnelIdNumeric?: number }
 export interface InvoiceRecord {
   id: string; period: string; provider: string; services: number; total: string; state: string;
 }

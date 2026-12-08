@@ -249,6 +249,10 @@ export interface GuardShiftResponse {
   endDate: string | null;
 }
 
+export interface CatalogAmbulance { id: number; unitCode: string; zone: string | null; state: string; disabled: boolean }
+export interface CatalogPersonnel { id: number; fullName: string; dni: string; role: string }
+export interface GuardShiftCatalogResponse { ambulances: CatalogAmbulance[]; personnel: CatalogPersonnel[] }
+
 const TRIAGE_TO_API: Record<string, string> = {
   'Rojo fuerte': 'ROJO_FUERTE', 'Rojo suave': 'ROJO_SUAVE', 'Violeta': 'VIOLETA',
   'Amarillo': 'AMARILLO', 'Celeste': 'CELESTE', 'Verde': 'VERDE', 'Negro': 'NEGRO',
@@ -295,6 +299,8 @@ export function mapGuardShift(r: GuardShiftResponse): GuardShift {
     endTime: r.endTime ?? undefined,
     shiftDate: r.shiftDate ?? undefined,
     endDate: r.endDate ?? undefined,
+    ambulanceIdNumeric: r.ambulanceId ?? undefined,
+    personnelIdNumeric: r.personnelId ?? undefined,
   };
 }
 

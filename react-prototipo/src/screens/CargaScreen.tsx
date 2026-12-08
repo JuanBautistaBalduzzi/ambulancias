@@ -62,8 +62,8 @@ export function CargaScreen({ model: m, ambulances, personnel }: CargaScreenProp
               <div className="guard-shift-form">
                 <div className="section-head"><h4>{isEditing ? 'Editar turno' : 'Agregar turno'}</h4></div>
                 <div className="wizard-cross-streets">
-                  <div className="field-row"><label>Unidad</label><input className="form-input" value={m.shiftDraft.unitCode} onChange={(e) => setDraftField('unitCode', e.currentTarget.value)} placeholder="Ej: A01" /></div>
-                  <div className="field-row"><label>Ambulanciero</label><input className="form-input" value={m.shiftDraft.personnelName} onChange={(e) => setDraftField('personnelName', e.currentTarget.value)} placeholder="Ej: Juan Pérez" /></div>
+                  <div className="field-row"><label>Unidad</label><select className="form-input" value={m.shiftDraft.ambulanceId} onChange={(e) => setDraftField('ambulanceId', e.currentTarget.value)}><option value="">Seleccionar…</option>{m.catalog.ambulances.map((a) => <option key={a.id} value={a.id} disabled={a.disabled}>{a.unitCode}{a.disabled ? ' (fuera de servicio)' : ''}</option>)}</select></div>
+                  <div className="field-row"><label>Ambulanciero</label><select className="form-input" value={m.shiftDraft.personnelId} onChange={(e) => setDraftField('personnelId', e.currentTarget.value)}><option value="">Seleccionar…</option>{m.catalog.personnel.map((p) => <option key={p.id} value={p.id}>{p.fullName} ({p.role})</option>)}</select></div>
                 </div>
                 <div className="wizard-cross-streets">
                   <div className="field-row"><label>Inicio</label><input className="form-input" type="time" value={m.shiftDraft.startTime} onChange={(e) => setDraftField('startTime', e.currentTarget.value)} /></div>
