@@ -86,7 +86,7 @@ export function useDispatch() {
     setOperatorIncidents((current) => current.map((incident) => incident.id === incidentId ? { ...incident, state } : incident));
     setIncidentMenuId(null);
     const apiState = STATE_TO_API[state];
-    if (apiState) apiPost(`/incidents/${incidentId}/transitions`, { target: apiState }).then(() => incidentsFetch.refetch()).catch(() => {});
+    if (apiState) apiPost(`/incidents/${incidentId}/transitions`, { target: apiState, actor: 'OPERADOR' }).then(() => incidentsFetch.refetch()).catch(() => {});
   };
   const reorderQueue = (ambulanceId: string, incidentId: string, targetIncidentId: string) => {
     if (incidentId === targetIncidentId) return;
@@ -117,7 +117,13 @@ export function useDispatch() {
   const assignAmbulanceToIncident = (incidentId: string, ambulanceId: string) => {
     moveIncidentToQueue(incidentId, ambulanceId);
     setOperatorIncidents((current) => current.map((incident) => incident.id === incidentId ? { ...incident, ambulance: ambulanceId, state: 'Asignado' } : incident));
-    apiPost(`/incidents/${incidentId}/assign`, { ambulanceId: Number(ambulanceId) }).then(() => incidentsFetch.refetch()).catch(() => {});
+    apiPost(`/incidents/${incidentId}/assign`, { ambulanceId: Number(ambulanceId), actor: 'OPERADOR' })
+      .then(() => incidentsFetch.refetch())
+      .catch((err) => {
+        setOperatorIncidents((current) => current.map((incident) => incident.id === incidentId ? { ...incident, ambulance: 'Sin asignar', state: 'Pendiente' } : incident));
+        const msg = err instanceof Error && err.message.includes('guardia') ? 'La unidad no tiene guardia activa hoy' : 'Error al asignar la unidad';
+        alert(msg);
+      });
   };
   const confirmAssignment = () => {
     if (!caseModalIncident) return;
