@@ -79,6 +79,7 @@ export interface IncidentResponse {
   createdAt: string | null;
   assignedMedic?: string | null;
   assignedAt?: string | null;
+  sentAt?: string | null;
   arrivedAt?: string | null;
   finalizedAt?: string | null;
   transportType: string | null;
@@ -193,7 +194,7 @@ export function mapIncident(r: IncidentResponse): OperatorIncident {
     despachador: r.dispatcher ?? '',
     horaEnvio: r.assignedAt ? new Date(r.assignedAt).toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' }) : '',
     horaRecepcion: r.createdAt ? new Date(r.createdAt).toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' }) : '',
-    horaDespacho: r.assignedAt ? new Date(r.assignedAt).toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' }) : '',
+    horaDespacho: r.sentAt ? new Date(r.sentAt).toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' }) : (r.assignedAt ? new Date(r.assignedAt).toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' }) : ''),
     horaLlegada: r.arrivedAt ? new Date(r.arrivedAt).toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' }) : '',
     horaFinalizacion: r.finalizedAt ? new Date(r.finalizedAt).toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' }) : '',
     medicoAsignado: r.assignedMedic ?? '',
