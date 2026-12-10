@@ -1,8 +1,7 @@
 import { CChartLine } from '@coreui/react-chartjs';
-import type { MetricsModel } from '../../hooks/useMetrics';
 interface CasesTimelineProps {
   title: string; badge?: string; labels: string[]; cases: number[]; seriesLabel: string;
-  options: MetricsModel['lineChartOptions'];
+  options: Record<string, unknown>;
 }
 export function CasesTimeline({ title, badge, labels, cases, seriesLabel, options }: CasesTimelineProps) {
   return <section className="card panel chart-panel chart-panel-wide">
