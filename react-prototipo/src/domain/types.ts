@@ -37,6 +37,7 @@ export interface OperatorIncident {
   despachador: string; horaEnvio: string; horaRecepcion: string; recursoNecesario: string;
   horaDespacho: string; horaLlegada: string; horaFinalizacion: string; medicoAsignado: string; tiempoAtencion: string;
   transportType: TransportType | ''; destinationHospital: string; needsReturn: boolean;
+  lat: number | null; lng: number | null;
 }
 export type IncidentSortColumn = 'category' | 'nro' | 'domicilio' | 'title' | 'edad' | 'barrio' | 'ambulance' | 'delay' | 'state';
 export type AmbulanceState = 'Disponible' | 'En servicio' | 'En camino' | 'Reservada' | 'Fuera de servicio';

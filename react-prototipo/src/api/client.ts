@@ -85,6 +85,8 @@ export interface IncidentResponse {
   transportType: string | null;
   destinationHospital: string | null;
   needsReturn: boolean;
+  latitude?: number | null;
+  longitude?: number | null;
   eta?: string | null;
   queuePosition?: number | null;
   etaSource?: string | null;
@@ -203,6 +205,8 @@ export function mapIncident(r: IncidentResponse): OperatorIncident {
     transportType: (TRANSPORT_TYPE_MAP[r.transportType ?? ''] ?? '') as OperatorIncident['transportType'],
     destinationHospital: r.destinationHospital ?? '',
     needsReturn: r.needsReturn ?? false,
+    lat: r.latitude ?? null,
+    lng: r.longitude ?? null,
   };
 }
 

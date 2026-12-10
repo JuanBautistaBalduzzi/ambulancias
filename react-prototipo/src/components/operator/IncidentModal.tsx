@@ -1,9 +1,10 @@
 import { useState, useEffect } from 'react';
 import type { Ambulance, OperatorIncident } from '../../domain/types';
 import { triagePillClass } from '../../domain/presentation';
-import { MapPreview } from '../shared/MapPreview';
 import { ModalBackdrop } from '../shared/ModalBackdrop';
 import { apiGet, STATE_MAP, type IncidentTraceResponse } from '../../api/client';
+import { useUnitPositions } from '../../hooks/useUnitPositions';
+import { LiveMap } from '../shared/LiveMap';
 
 function formatDuration(seconds: number | null): string {
   if (seconds == null) return '—';
@@ -32,6 +33,8 @@ export interface IncidentModalProps {
 }
 export function IncidentModal({ incident: i, ambulances, selectedAmbulanceId, reassigning, onSelectAmbulance, onReassigningChange, onConfirmAssignment, onMarkEnRoute, onSetState, onClose }: IncidentModalProps) {
   const [trace, setTrace] = useState<IncidentTraceResponse | null>(null);
+  const [etaMin, setEtaMin] = useState<number | null>(null);
+  const { positions: unitPositions } = useUnitPositions(5000);
   const closed = i.state === 'Cancelado' || i.state === 'Finalizado';
 
   useEffect(() => {
@@ -92,8 +95,15 @@ export function IncidentModal({ incident: i, ambulances, selectedAmbulanceId, re
         </>}
         <div className="button-row assignment-actions"><button className="action" onClick={onClose}>Cerrar</button></div>
       </div>
-      <div className="card panel assignment-map-panel"><div className="section-head"><div><div className="subtle-label">Mapa</div><h3>Ubicación y recorrido</h3></div><span className="badge blue">Tiempo real</span></div>
-        <MapPreview assignment caption={closed ? `Caso ${i.state.toLowerCase()}: sin recorrido activo.` : i.state === 'Pendiente' ? 'Caso sin asignar: elegí abajo el móvil y su ETA.' : `Móvil ${i.ambulance} en ruta hacia ${i.domicilio}.`} />
+      <div className="card panel assignment-map-panel"><div className="section-head"><div><div className="subtle-label">Mapa</div><h3>Ubicación y recorrido{etaMin != null && <span className="badge blue" style={{ marginLeft: 8 }}>ETA: {etaMin} min</span>}</h3></div><span className="badge blue">Tiempo real</span></div>
+        <LiveMap
+          ambulancePositions={unitPositions}
+          incidentLat={i.lat ?? undefined}
+          incidentLng={i.lng ?? undefined}
+          incidentAddress={i.domicilio ? `${i.domicilio}, ${i.barrio}, Buenos Aires, Argentina` : undefined}
+          selectedAmbulanceId={i.ambulance && i.ambulance !== 'Sin asignar' ? Number(i.ambulance) : undefined}
+          onEtaChange={(min: number | null) => setEtaMin(min)}
+        />
       </div>
     </div>
   </ModalBackdrop>;
