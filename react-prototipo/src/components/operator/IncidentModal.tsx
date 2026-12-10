@@ -5,6 +5,7 @@ import { ModalBackdrop } from '../shared/ModalBackdrop';
 import { apiGet, STATE_MAP, type IncidentTraceResponse } from '../../api/client';
 import { useUnitPositions } from '../../hooks/useUnitPositions';
 import { LiveMap } from '../shared/LiveMap';
+import { geocode, haversineKm, computeEtaMin } from '../../api/mapUtils';
 
 function formatDuration(seconds: number | null): string {
   if (seconds == null) return '—';
@@ -34,8 +35,20 @@ export interface IncidentModalProps {
 export function IncidentModal({ incident: i, ambulances, selectedAmbulanceId, reassigning, onSelectAmbulance, onReassigningChange, onConfirmAssignment, onMarkEnRoute, onSetState, onClose }: IncidentModalProps) {
   const [trace, setTrace] = useState<IncidentTraceResponse | null>(null);
   const [etaMin, setEtaMin] = useState<number | null>(null);
+  const [incidentLoc, setIncidentLoc] = useState<{ lat: number; lng: number } | null>(
+    i.lat != null && i.lng != null ? { lat: i.lat, lng: i.lng } : null,
+  );
   const { positions: unitPositions } = useUnitPositions(5000);
   const closed = i.state === 'Cancelado' || i.state === 'Finalizado';
+
+  useEffect(() => {
+    if (i.lat != null && i.lng != null) {
+      setIncidentLoc({ lat: i.lat, lng: i.lng });
+    } else if (i.domicilio) {
+      geocode(`${i.domicilio}, ${i.barrio}, Buenos Aires, Argentina`)
+        .then((r) => { if (r) setIncidentLoc(r); });
+    }
+  }, [i.lat, i.lng, i.domicilio, i.barrio]);
 
   useEffect(() => {
     if (i.id) {
@@ -54,6 +67,15 @@ export function IncidentModal({ incident: i, ambulances, selectedAmbulanceId, re
     ['Hora de llegada', i.horaLlegada], ['Hora de finalización', i.horaFinalizacion],
     ['Tiempo de atención', i.tiempoAtencion],
   ];
+  const getAmbulanceEta = (ambulanceId: string, fallback: string): string => {
+    const pos = unitPositions.find((p) => p.ambulanceId === Number(ambulanceId));
+    if (pos && incidentLoc) {
+      const dist = haversineKm(pos.latitude, pos.longitude, incidentLoc.lat, incidentLoc.lng);
+      return `${computeEtaMin(dist)} min`;
+    }
+    return fallback;
+  };
+
   return <ModalBackdrop title={`Incidente ${i.nro}`} badge={i.category} description="Toda la info del caso arriba; abajo, el mapa y la asignación del móvil." onClose={onClose}>
     <div className="assignment-modal-grid">
       <div className="card panel assignment-list-panel"><div className="subtle-label">Paciente</div>
@@ -63,7 +85,7 @@ export function IncidentModal({ incident: i, ambulances, selectedAmbulanceId, re
         {closed ? <div className="assignment-box"><strong>Caso {i.state.toLowerCase()}</strong><span>La unidad {i.ambulance} ya no tiene este incidente en su cola.</span>{i.medicoAsignado && <span>Médico: {i.medicoAsignado}</span>}{i.tiempoAtencion && <span>Tiempo de atención: {i.tiempoAtencion}</span>}</div>
           : i.state === 'Pendiente' || reassigning ? <>
             <div className="ambulance-list">{ambulances.filter((ambulance) => ambulance.state !== 'Fuera de servicio').slice().sort((a, b) => Number(b.id === i.ambulance) - Number(a.id === i.ambulance)).map((ambulance) => <button key={ambulance.id} className={selectedAmbulanceId === ambulance.id ? 'ambulance-option active' : 'ambulance-option'} onClick={() => onSelectAmbulance(ambulance.id)}>
-              <div className="ambulance-option-main"><strong>{ambulance.name}</strong><span>{ambulance.zone} · {ambulance.state} · ETA {ambulance.eta}</span></div>
+              <div className="ambulance-option-main"><strong>{ambulance.name}</strong><span>{ambulance.zone} · {ambulance.state} · ETA {getAmbulanceEta(ambulance.id, ambulance.eta)}</span></div>
               <div className="ambulance-option-side">{ambulance.id === i.ambulance && <span className="pill blue">Sugerida</span>}{selectedAmbulanceId === ambulance.id && <span className="pill ok">Elegida</span>}</div>
             </button>)}</div>
             <div className="button-row assignment-actions"><button className="action primary" onClick={onConfirmAssignment}>Asignar elegida</button>{i.state !== 'Pendiente' && <button className="action" onClick={() => onReassigningChange(false)}>Cancelar cambio</button>}</div>
@@ -98,10 +120,14 @@ export function IncidentModal({ incident: i, ambulances, selectedAmbulanceId, re
       <div className="card panel assignment-map-panel"><div className="section-head"><div><div className="subtle-label">Mapa</div><h3>Ubicación y recorrido{etaMin != null && <span className="badge blue" style={{ marginLeft: 8 }}>ETA: {etaMin} min</span>}</h3></div><span className="badge blue">Tiempo real</span></div>
         <LiveMap
           ambulancePositions={unitPositions}
-          incidentLat={i.lat ?? undefined}
-          incidentLng={i.lng ?? undefined}
-          incidentAddress={i.domicilio ? `${i.domicilio}, ${i.barrio}, Buenos Aires, Argentina` : undefined}
-          selectedAmbulanceId={i.ambulance && i.ambulance !== 'Sin asignar' ? Number(i.ambulance) : undefined}
+          incidentLat={incidentLoc?.lat}
+          incidentLng={incidentLoc?.lng}
+          incidentAddress={incidentLoc ? undefined : (i.domicilio ? `${i.domicilio}, ${i.barrio}, Buenos Aires, Argentina` : undefined)}
+          selectedAmbulanceId={
+            (i.state === 'Pendiente' || reassigning)
+              ? Number(selectedAmbulanceId) || undefined
+              : (i.ambulance && i.ambulance !== 'Sin asignar' ? Number(i.ambulance) : undefined)
+          }
           onEtaChange={(min: number | null) => setEtaMin(min)}
         />
       </div>
