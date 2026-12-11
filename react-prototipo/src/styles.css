@@ -884,6 +884,13 @@ summary {
   min-width: 0;
 }
 
+.page-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-height: calc(100vh - 140px);
+}
+
 .page-toolbar {
   display: flex;
   justify-content: flex-end;
@@ -1045,13 +1052,34 @@ summary {
   white-space: nowrap;
 }
 
-.guard-head {
-  color: var(--muted);
-  background: transparent;
-  border: 0;
-  text-transform: uppercase;
-  font-size: 0.66rem;
+.pill.triage-rojo-fuerte { background: #b91c1c; color: #fff; border: none; }
+.pill.triage-rojo-suave { background: #ef4444; color: #fff; border: none; }
+.pill.triage-violeta { background: #7c3aed; color: #fff; border: none; }
+.pill.triage-amarillo { background: #f59e0b; color: #fff; border: none; }
+.pill.triage-celeste { background: #0ea5e9; color: #fff; border: none; }
+.pill.triage-verde { background: #16a34a; color: #fff; border: none; }
+.pill.triage-negro { background: #1f1f23; color: #fff; border: none; }
+
+.guard-shift-form-modal {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
 }
+
+.resource-row {
+  display: grid;
+  grid-template-columns: auto 1fr auto auto;
+  gap: 8px;
+  align-items: center;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--border, #e5e7eb);
+  font-size: 0.88rem;
+}
+.resource-row:last-child {
+  border-bottom: none;
+}
+
 
 .trace-timeline {
   display: flex;
@@ -1122,7 +1150,7 @@ summary {
   display: flex;
   flex-direction: column;
   gap: 6px;
-  max-height: 500px;
+  max-height: 60vh;
   overflow-y: auto;
 }
 

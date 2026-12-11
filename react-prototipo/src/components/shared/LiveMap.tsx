@@ -28,11 +28,15 @@ const incidentIcon = L.divIcon({
 
 function FitBounds({ positions }: { positions: [number, number][] }) {
   const map = useMap();
+  const prevCountRef = useRef<number | null>(null);
   useEffect(() => {
-    if (positions.length >= 2) {
+    const count = positions.length;
+    if (prevCountRef.current !== null && count === prevCountRef.current) return;
+    prevCountRef.current = count;
+    if (count >= 2) {
       const bounds = L.latLngBounds(positions.map(([lat, lng]) => L.latLng(lat, lng)));
       map.fitBounds(bounds, { padding: [40, 40], maxZoom: 16 });
-    } else if (positions.length === 1) {
+    } else if (count === 1) {
       map.setView(positions[0], 14);
     }
   }, [positions, map]);

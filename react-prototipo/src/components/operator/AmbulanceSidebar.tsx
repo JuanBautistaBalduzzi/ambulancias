@@ -31,6 +31,6 @@ export function AmbulanceSidebar(p: AmbulanceSidebarProps) {
           </div>}
         </div>
       </div>
-    </article>)}</div>
+    </article>)}{p.filteredAmbulances.length === 0 && <p className="hint">No hay ambulancias con este estado.</p>}</div>
   </aside>;
 }

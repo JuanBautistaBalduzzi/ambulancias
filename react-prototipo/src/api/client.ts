@@ -125,6 +125,9 @@ export interface PersonnelResponse {
   role: string;
   billingConcept: string;
   hasPhoto?: boolean;
+  license?: string | null;
+  createdAt?: string | null;
+  photoAuthorized?: boolean;
 }
 
 export const STATE_MAP: Record<string, string> = {
@@ -180,7 +183,7 @@ export function mapIncident(r: IncidentResponse): OperatorIncident {
     barrio: r.neighborhood ?? '',
     zone: r.zone ?? '',
     category: (CATEGORY_MAP[r.category] ?? r.category) as OperatorIncident['category'],
-    delay: 0,
+    delay: r.createdAt ? Math.floor((Date.now() - new Date(r.createdAt).getTime()) / 60000) : 0,
     ambulance: r.ambulanceId ? String(r.ambulanceId) : 'Sin asignar',
     eta: r.eta ?? '',
     state: (STATE_MAP[r.state] ?? 'Pendiente') as OperatorIncident['state'],
@@ -222,7 +225,7 @@ export function mapUnit(r: UnitResponse): Ambulance {
     RESERVADA: 'Reservada', FUERA_DE_SERVICIO: 'Fuera de servicio',
   };
   return {
-    id: r.unitCode,
+    id: String(r.id),
     name: r.unitCode,
     zone: r.zone ?? 'Centro',
     state: AMBULANCE_STATE_MAP[r.state ?? 'DISPONIBLE'] ?? 'Disponible',
@@ -244,11 +247,11 @@ export function mapPersonnel(r: PersonnelResponse): Personnel {
     email: r.email,
     dni: r.dni,
     role: (ROLE_MAP[r.role] ?? r.role.toLowerCase()) as Personnel['role'],
-    license: '',
+    license: r.license ?? '',
     photo: { dataUrl: r.hasPhoto ? `${API_BASE}/personnel/${r.id}/photo` : '', width: 480, height: 480, fileName: r.hasPhoto ? `personnel-${r.id}.jpg` : 'placeholder.jpg' },
-    photoAuthorized: false,
+    photoAuthorized: r.photoAuthorized ?? false,
     billingConcept: r.billingConcept,
-    createdAt: new Date().toISOString(),
+    createdAt: r.createdAt ?? new Date().toISOString(),
   };
 }
 export interface PatientSearchResponse {

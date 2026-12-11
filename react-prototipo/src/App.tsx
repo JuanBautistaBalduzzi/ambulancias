@@ -10,7 +10,7 @@ import { PersonalScreen } from './screens/PersonalScreen';
 
 function App() {
   const { theme, toggleTheme, tabs, dispatch, carga, billing } = useAppModel();
-  const { personnel, createPersonnel } = usePersonnel();
+  const { personnel, createPersonnel, updatePersonnel, deletePersonnel } = usePersonnel();
   return (
     <AppLayout theme={theme} onToggleTheme={toggleTheme} tabs={tabs}>
       <Routes>
@@ -18,7 +18,7 @@ function App() {
         <Route path="/operador" element={<OperadorScreen model={dispatch} />} />
         <Route path="/metricas" element={<MetricasScreen ambulances={dispatch.ambulances} />} />
         <Route path="/facturacion" element={<FacturacionScreen model={billing} />} />
-        <Route path="/personal" element={<PersonalScreen personnel={personnel} onCreate={createPersonnel} />} />
+        <Route path="/personal" element={<PersonalScreen personnel={personnel} onCreate={createPersonnel} onUpdate={updatePersonnel} onDelete={deletePersonnel} />} />
         <Route path="*" element={<Navigate to="/carga" replace />} />
       </Routes>
     </AppLayout>

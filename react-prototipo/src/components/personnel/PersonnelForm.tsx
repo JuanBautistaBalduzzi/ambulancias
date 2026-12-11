@@ -6,20 +6,25 @@ import { FormField } from '../ui/FormField';
 import { PersonnelPhotoUpload } from './PersonnelPhotoUpload';
 
 interface PersonnelFormProps {
-  onSubmit: (draft: PersonnelDraft) => string | null;
+  onSubmit: (draft: PersonnelDraft) => Promise<string | null>;
   onCancel: () => void;
+  initialDraft?: PersonnelDraft;
 }
 
-export function PersonnelForm({ onSubmit, onCancel }: PersonnelFormProps) {
-  const [draft, setDraft] = useState<PersonnelDraft>(emptyPersonnelDraft);
+export function PersonnelForm({ onSubmit, onCancel, initialDraft }: PersonnelFormProps) {
+  const [draft, setDraft] = useState<PersonnelDraft>(initialDraft ?? emptyPersonnelDraft);
   const [photoBusy, setPhotoBusy] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
   const role = getPersonnelRole(draft.role);
   const update = (patch: Partial<PersonnelDraft>) => { setDraft((current) => ({ ...current, ...patch })); setError(''); };
-  const submit = (event: FormEvent<HTMLFormElement>) => {
+  const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (photoBusy) return;
-    setError(onSubmit(draft) ?? '');
+    if (photoBusy || submitting) return;
+    setSubmitting(true);
+    const result = await onSubmit(draft);
+    setError(result ?? '');
+    setSubmitting(false);
   };
 
   return <form className="personnel-form" onSubmit={submit}>
@@ -40,6 +45,6 @@ export function PersonnelForm({ onSubmit, onCancel }: PersonnelFormProps) {
       </div>
     </div>
     {error && <div className="callout personnel-error" role="alert">{error}</div>}
-    <div className="personnel-form-actions"><div className="button-row"><button type="button" className="action" onClick={onCancel}>Cancelar</button><button type="submit" className="action primary" disabled={photoBusy}>{photoBusy ? 'Procesando foto…' : 'Dar de alta'}</button></div></div>
+    <div className="personnel-form-actions"><div className="button-row"><button type="button" className="action" onClick={onCancel} disabled={submitting}>Cancelar</button><button type="submit" className="action primary" disabled={photoBusy || submitting}>{submitting ? 'Guardando…' : photoBusy ? 'Procesando foto…' : 'Dar de alta'}</button></div></div>
   </form>;
 }

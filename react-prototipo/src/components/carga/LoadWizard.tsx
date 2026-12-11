@@ -60,6 +60,7 @@ export interface LoadWizardProps {
 }
 export function LoadWizard({ step, draft, selectedPatient, matchingPatients, patientSearching, saving, saveError, selectedSymptoms, onSymptomsChange, onDraftChange, onSelectPatient, onStepChange, onSave, onClose }: LoadWizardProps) {
   const [geocoding, setGeocoding] = useState(false);
+  const [stepError, setStepError] = useState('');
   const geocodeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const geocodeAbortRef = useRef<AbortController | null>(null);
 
@@ -134,6 +135,14 @@ export function LoadWizard({ step, draft, selectedPatient, matchingPatients, pat
   };
 
   const handlePick = useCallback((la: number, ln: number) => onDraftChange({ lat: la, lng: ln }), [onDraftChange]);
+
+  const validateStep = (s: LoadStep): string => {
+    if (s === 1 && !selectedPatient && (!draft.fullName.trim() || !draft.dni.trim())) return 'Completá nombre y DNI del paciente, o seleccioná uno de la búsqueda.';
+    if (s === 3 && !draft.address.trim()) return 'Ingresá la dirección del incidente.';
+    if (s === 4 && draft.mode === 'Traslado' && !draft.complejidad) return 'Seleccioná la complejidad del traslado.';
+    return '';
+  };
+  const advance = () => { const err = validateStep(step); if (err) { setStepError(err); return; } setStepError(''); onStepChange((step + 1) as LoadStep); };
 
   return <ModalBackdrop title="Carga de servicio" badge="Nuevo caso" description="Alta por pasos con autocompletado, cobertura, ubicación, triage o traslado y guardado al final." onClose={onClose}>
     <div className="wizard-shell">
@@ -258,7 +267,8 @@ export function LoadWizard({ step, draft, selectedPatient, matchingPatients, pat
           <div className="button-row"><button className="action primary" onClick={suggestFromQuestionnaire} disabled={triageLoading}>{triageLoading ? 'Analizando...' : 'Sugerir triage'}</button></div>
         </div>
       </div>}
-      <div className="wizard-footer"><button className="action" onClick={onClose}>Cancelar</button><div className="button-row">{step > 1 && <button className="action" onClick={() => onStepChange((step - 1) as LoadStep)}>Atrás</button>}{step < 5 && <button className="action primary" onClick={() => onStepChange((step + 1) as LoadStep)}>Siguiente</button>}{step === 5 && <button className="action primary" onClick={onSave} disabled={saving}>{saving ? 'Guardando...' : 'Guardar caso'}</button>}</div></div>
+      {stepError && <div className="callout" style={{ borderColor: '#e74c3c', color: '#c0392b', margin: '0 16px 8px' }}>{stepError}</div>}
+      <div className="wizard-footer"><button className="action" onClick={onClose}>Cancelar</button><div className="button-row">{step > 1 && <button className="action" onClick={() => { setStepError(''); onStepChange((step - 1) as LoadStep); }}>Atrás</button>}{step < 5 && <button className="action primary" onClick={advance}>Siguiente</button>}{step === 5 && <button className="action primary" onClick={onSave} disabled={saving}>{saving ? 'Guardando...' : 'Guardar caso'}</button>}</div></div>
     </div>
   </ModalBackdrop>;
 }

@@ -120,6 +120,8 @@ export function useCarga(dispatch: Pick<DispatchModel, 'addAmbulance' | 'applyGu
           : null,
         destinationHospital: loadDraft.mode === 'Traslado' ? (loadDraft.hospital || null) : null,
         needsReturn: loadDraft.mode === 'Traslado' ? loadDraft.needsReturn : false,
+        latitude: loadDraft.lat ?? null,
+        longitude: loadDraft.lng ?? null,
       });
       apiGet<IncidentResponse[]>('/incidents')
         .then((list) => {
@@ -161,6 +163,7 @@ export function useCarga(dispatch: Pick<DispatchModel, 'addAmbulance' | 'applyGu
     } catch {
       setGuardPreview([]); setGuardImportError('No se pudo leer el archivo. Verificá que sea un Excel válido.');
     }
+    event.currentTarget.value = '';
   };
   const confirmGuardImport = async () => {
     if (!guardPreview.length) return;
@@ -175,7 +178,7 @@ export function useCarga(dispatch: Pick<DispatchModel, 'addAmbulance' | 'applyGu
         shiftDate: s.shiftDate ?? null,
         endDate: s.endDate ?? null,
       })));
-      setGuardShifts(guardPreview); dispatch.applyGuard(guardPreview); setGuardPreview([]);
+      refetchGuardShifts(); dispatch.applyGuard(guardPreview); setGuardPreview([]);
       dispatch.refetchUnits?.();
     } catch {
       setGuardImportError('Error al importar la guardia al servidor.');
@@ -223,6 +226,7 @@ export function useCarga(dispatch: Pick<DispatchModel, 'addAmbulance' | 'applyGu
     }
   };
   const deleteGuardShift = async (id: string) => {
+    if (!confirm('¿Eliminar este turno de guardia?')) return;
     setGuardError('');
     try {
       await apiDelete(`/guard-shifts/${id}`);

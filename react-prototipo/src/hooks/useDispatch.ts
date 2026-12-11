@@ -55,8 +55,8 @@ export function useDispatch() {
     if (operatorFilters.category !== 'Todas' && incident.category !== operatorFilters.category) return false;
     if (operatorFilters.maxDelay !== 'Todos' && incident.delay > Number(operatorFilters.maxDelay)) return false;
     if (operatorFilters.triage !== 'Todos' && incident.triageColor !== operatorFilters.triage) return false;
-    const haystack = [incident.nro, incident.patient, incident.title, incident.domicilio, incident.edad, incident.barrio, incident.zone, incident.category, incident.ambulance, incident.state, incident.obraSocial, incident.afiliado].join(' ').toLowerCase();
-    return haystack.includes(incidentSearch.trim().toLowerCase());
+    const haystack = [incident.nro, incident.patient, incident.title, incident.domicilio, incident.edad, incident.barrio, incident.zone, incident.category, incident.ambulance, incident.state, incident.obraSocial, incident.afiliado].join(' ').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    return haystack.includes(incidentSearch.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''));
   }).sort((left, right) => {
     const { column, direction } = incidentSort;
     const factor = direction === 'asc' ? 1 : -1;
