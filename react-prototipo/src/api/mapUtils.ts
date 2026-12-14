@@ -52,3 +52,13 @@ export function haversineKm(lat1: number, lng1: number, lat2: number, lng2: numb
 export function computeEtaMin(distanceKm: number, avgSpeedKmh: number = 30): number {
   return Math.max(1, Math.round((distanceKm / avgSpeedKmh) * 60));
 }
+const AMBULANCE_COLORS = [
+  '#2563eb', '#16a34a', '#dc2626', '#f59e0b', '#7c3aed',
+  '#0ea5e9', '#ec4899', '#14b8a6', '#f97316', '#6366f1',
+  '#84cc16', '#a855f7', '#06b6d4', '#e11d48', '#65a30d',
+];
+
+export function ambulanceColor(id: number | string): string {
+  const numericId = typeof id === 'string' ? Number(id) : id;
+  return AMBULANCE_COLORS[numericId % AMBULANCE_COLORS.length];
+}

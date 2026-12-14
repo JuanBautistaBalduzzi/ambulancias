@@ -2,22 +2,8 @@ import { useEffect, useState, useRef } from 'react';
 import { MapContainer, TileLayer, Marker, Popup, Polyline, useMap } from 'react-leaflet';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
-import { fetchRoute, geocode, type RouteResult } from '../../api/mapUtils';
+import { fetchRoute, geocode, ambulanceColor, type RouteResult } from '../../api/mapUtils';
 import type { UnitPositionResponse } from '../../api/client';
-
-const ambulanceIcon = L.divIcon({
-  className: 'ambulance-marker',
-  html: '<div class="map-pin ambulance-pin">🚐</div>',
-  iconSize: [32, 32],
-  iconAnchor: [16, 16],
-});
-
-const selectedAmbulanceIcon = L.divIcon({
-  className: 'ambulance-marker selected',
-  html: '<div class="map-pin ambulance-pin selected">🚐</div>',
-  iconSize: [36, 36],
-  iconAnchor: [18, 18],
-});
 
 const incidentIcon = L.divIcon({
   className: 'incident-marker',
@@ -25,6 +11,16 @@ const incidentIcon = L.divIcon({
   iconSize: [32, 32],
   iconAnchor: [16, 16],
 });
+
+function makeAmbulanceIcon(color: string, selected: boolean): L.DivIcon {
+  const size = selected ? 36 : 32;
+  return L.divIcon({
+    className: selected ? 'ambulance-marker selected' : 'ambulance-marker',
+    html: `<div class="map-pin ambulance-pin" style="background:${color}">${selected ? '★' : '🚐'}</div>`,
+    iconSize: [size, size],
+    iconAnchor: [size / 2, size / 2],
+  });
+}
 
 function FitBounds({ positions }: { positions: [number, number][] }) {
   const map = useMap();
@@ -130,10 +126,10 @@ export function LiveMap({
           <Marker
             key={a.ambulanceId}
             position={[a.latitude, a.longitude]}
-            icon={a.ambulanceId === selectedAmbulanceId ? selectedAmbulanceIcon : ambulanceIcon}
+            icon={makeAmbulanceIcon(ambulanceColor(a.ambulanceId), a.ambulanceId === selectedAmbulanceId)}
           >
             <Popup>
-              <strong>{a.unitCode}</strong> — {a.state}
+              <strong style={{ color: ambulanceColor(a.ambulanceId) }}>{a.unitCode}</strong> — {a.state}
               {a.etaMinutes != null && <><br />ETA: {a.etaMinutes} min</>}
               {a.queueDepth > 0 && <><br />Cola: {a.queueDepth}</>}
               {a.stale && <><br /><em>Posición desactualizada</em></>}

@@ -1068,26 +1068,19 @@ summary {
 }
 .resource-row {
   display: grid;
-  grid-template-columns: auto 1fr auto auto;
+  grid-template-columns: 16px auto 1fr auto auto;
   gap: 8px;
   align-items: center;
   padding: 8px 10px;
   border-bottom: 1px solid var(--border, #e5e7eb);
   font-size: 0.88rem;
 }
-.resource-row:last-child {
-  border-bottom: none;
-}
-
-
-.resource-row {
-  display: grid;
-  grid-template-columns: auto 1fr auto auto;
-  gap: 8px;
-  align-items: center;
-  padding: 8px 10px;
-  border-bottom: 1px solid var(--border, #e5e7eb);
-  font-size: 0.88rem;
+.fleet-color-dot {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 1px solid rgba(0,0,0,0.15);
 }
 .resource-row:last-child {
   border-bottom: none;
