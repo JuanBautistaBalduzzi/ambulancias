@@ -3,6 +3,8 @@ import type { Ambulance, OperatorIncident } from '../domain/types';
 
 export async function shareCase(incident: OperatorIncident, ambulances: Ambulance[]): Promise<void> {
   const unit = ambulances.find((a) => a.id === incident.ambulance)?.name ?? incident.ambulance;
+  const canShareFiles = typeof navigator !== 'undefined' && !!navigator.canShare;
+  const waWindow = canShareFiles ? null : window.open('https://web.whatsapp.com/', '_blank');
 
   const rows: [string, string][] = [
     ['Caso', incident.nro],
@@ -56,7 +58,7 @@ export async function shareCase(incident: OperatorIncident, ambulances: Ambulanc
       try {
         await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
       } catch {}
-      window.open('https://web.whatsapp.com/', '_blank');
+      if (!waWindow) window.open('https://web.whatsapp.com/', '_blank');
       alert('La imagen del caso se copió al portapapeles. Pegala en WhatsApp con Ctrl+V (o Cmd+V en Mac).');
     }
   } finally {
