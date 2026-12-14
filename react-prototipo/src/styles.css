@@ -1052,12 +1052,14 @@ summary {
   white-space: nowrap;
 }
 
-.operator-monitor-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1.6fr) minmax(240px, 0.4fr);
-  gap: 8px;
-  align-items: start;
-}
+.pill.triage-rojo-fuerte { background: #b91c1c; color: #fff; border: none; }
+.pill.triage-rojo-suave { background: #ef4444; color: #fff; border: none; }
+.pill.triage-violeta { background: #7c3aed; color: #fff; border: none; }
+.pill.triage-amarillo { background: #f59e0b; color: #fff; border: none; }
+.pill.triage-celeste { background: #0ea5e9; color: #fff; border: none; }
+.pill.triage-verde { background: #16a34a; color: #fff; border: none; }
+.pill.triage-negro { background: #1f1f23; color: #fff; border: none; }
+
 .big-map-panel {
   display: flex;
   flex-direction: column;
