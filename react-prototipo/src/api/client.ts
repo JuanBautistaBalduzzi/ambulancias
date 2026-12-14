@@ -172,11 +172,12 @@ function formatAtencionDuration(start: string, end: string): string {
 }
 
 export function mapIncident(r: IncidentResponse): OperatorIncident {
-  const time = r.createdAt ? new Date(r.createdAt).toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' }) : '';
+  const fmt = (iso: string | null | undefined) => iso ? new Date(iso).toLocaleString('es-AR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '';
   return {
     id: String(r.id ?? ''),
     nro: r.nro,
     patient: r.patientName,
+    dni: r.patientDni ?? '',
     title: r.title ?? '',
     domicilio: r.address ?? '',
     edad: r.age ?? '',
@@ -197,11 +198,11 @@ export function mapIncident(r: IncidentResponse): OperatorIncident {
     telefono: '',
     receptor: '',
     despachador: r.dispatcher ?? '',
-    horaEnvio: r.assignedAt ? new Date(r.assignedAt).toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' }) : '',
-    horaRecepcion: r.createdAt ? new Date(r.createdAt).toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' }) : '',
-    horaDespacho: r.sentAt ? new Date(r.sentAt).toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' }) : (r.assignedAt ? new Date(r.assignedAt).toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' }) : ''),
-    horaLlegada: r.arrivedAt ? new Date(r.arrivedAt).toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' }) : '',
-    horaFinalizacion: r.finalizedAt ? new Date(r.finalizedAt).toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' }) : '',
+    horaEnvio: fmt(r.assignedAt),
+    horaRecepcion: fmt(r.createdAt),
+    horaDespacho: fmt(r.sentAt) || fmt(r.assignedAt),
+    horaLlegada: fmt(r.arrivedAt),
+    horaFinalizacion: fmt(r.finalizedAt),
     medicoAsignado: r.assignedMedic ?? '',
     tiempoAtencion: r.arrivedAt && r.finalizedAt ? formatAtencionDuration(r.arrivedAt, r.finalizedAt) : '',
     recursoNecesario: '',

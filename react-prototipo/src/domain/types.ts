@@ -27,7 +27,7 @@ export interface LoadDraft {
   copago: string;
 }
 export interface OperatorIncident {
-  id: string; nro: string; patient: string; title: string; domicilio: string;
+  id: string; nro: string; patient: string; dni: string; title: string; domicilio: string;
   edad: string; barrio: string; zone: string;
   category: 'Emergencia' | 'Traslado' | 'Programado';
   delay: number; ambulance: string; eta: string;
