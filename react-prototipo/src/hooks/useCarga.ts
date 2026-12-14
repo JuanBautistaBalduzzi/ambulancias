@@ -122,6 +122,7 @@ export function useCarga(dispatch: Pick<DispatchModel, 'addAmbulance' | 'applyGu
         needsReturn: loadDraft.mode === 'Traslado' ? loadDraft.needsReturn : false,
         latitude: loadDraft.lat ?? null,
         longitude: loadDraft.lng ?? null,
+        note: selectedSymptoms.length ? `Síntomas: ${selectedSymptoms.join(', ')}` : null,
       });
       apiGet<IncidentResponse[]>('/incidents')
         .then((list) => {

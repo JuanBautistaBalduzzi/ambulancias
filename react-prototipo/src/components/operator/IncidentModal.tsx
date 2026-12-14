@@ -61,6 +61,7 @@ export function IncidentModal({ incident: i, ambulances, selectedAmbulanceId, re
   const details = [
     ['Domicilio', i.domicilio], ['Zona/Barrio', i.barrio], ['Teléfono', i.telefono], ['Obra social', i.obraSocial],
     ['Afiliado', i.afiliado], ['Plan', i.plan], ['Copago', i.copago], ['Estado', i.state],
+    ['Motivo', i.title], ['Síntomas', i.note],
     ['Recurso necesario', i.recursoNecesario], ['Receptor', i.receptor], ['Despachador', i.despachador],
     ['Unidad', i.ambulance], ['Médico asignado', i.medicoAsignado],
     ['Hora recepción', i.horaRecepcion], ['Hora de despacho', i.horaDespacho],
