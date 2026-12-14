@@ -1,14 +1,16 @@
 import { incidentColumns } from '../../data/dispatch';
 import { incidentStatusClass, triagePillClass } from '../../domain/presentation';
+import type { Ambulance } from '../../domain/types';
 import type { DispatchModel } from '../../hooks/useDispatch';
 
 export type IncidentTableProps = Pick<DispatchModel,
   'filteredIncidents' | 'incidentSort' | 'toggleIncidentSort' | 'expandedIncidentId' |
   'dragOverIncidentId' | 'incidentMenuId' | 'toggleRowExpand' | 'openCaseModal' |
   'draggedAmbulanceId' | 'setDragOverIncidentId' | 'assignAmbulanceToIncident' |
-  'setDraggedAmbulanceId' | 'setIncidentMenuId' | 'setIncidentState'>;
+  'setDraggedAmbulanceId' | 'setIncidentMenuId' | 'setIncidentState'> & { ambulances: Ambulance[] };
 
 export function IncidentTable(p: IncidentTableProps) {
+  const unitName = (id: string) => p.ambulances.find((a) => a.id === id)?.name ?? id;
   return <div className="table operator-table">
     <div className="table-head incident-grid-head">
       {incidentColumns.map((column) => <button type="button" key={column.key}
@@ -33,7 +35,7 @@ export function IncidentTable(p: IncidentTableProps) {
       <span className={`pill ${triagePillClass(incident.triageColor)}`}>{incident.triageColor}</span>
       <strong>{incident.nro}</strong><span className="cell-truncate">{incident.domicilio}</span>
       <span className="cell-truncate">{incident.title}</span><span>{incident.edad}</span>
-      <span className="cell-truncate">{incident.barrio}</span><span>{incident.ambulance}</span><span>{incident.delay}m</span>
+      <span className="cell-truncate">{incident.barrio}</span><span>{incident.ambulance !== 'Sin asignar' ? unitName(incident.ambulance) : '—'}</span><span>{incident.delay}m</span>
       <span className="incident-status-cell">
         <span className={`pill ${incidentStatusClass(incident.state)}`}>{incident.state}</span>
         <button type="button" className="icon-action incident-menu-trigger" aria-label={`Cambiar estado del incidente ${incident.nro}`} title="Cambiar estado"
@@ -45,8 +47,8 @@ export function IncidentTable(p: IncidentTableProps) {
       </span>
       {incident.id === p.expandedIncidentId && <div className="incident-expanded-details">
         <span><strong>Paciente:</strong> {incident.patient}</span><span><strong>Zona:</strong> {incident.zone} · {incident.barrio}</span>
-        <span><strong>Triage:</strong> {incident.triageColor}</span><span><strong>ETA:</strong> {incident.eta}</span>
-        <span><strong>Recurso:</strong> {incident.recursoNecesario}</span><span><strong>Observación:</strong> {incident.note || 'Sin observaciones'}</span>
+        <span><strong>Triage:</strong> {incident.triageColor}</span><span><strong>Unidad asignada:</strong> {incident.ambulance !== 'Sin asignar' ? unitName(incident.ambulance) : 'Sin asignar'}</span>
+        <span><strong>Demora:</strong> {incident.delay} min</span><span><strong>Observación:</strong> {incident.note || 'Sin observaciones'}</span>
       </div>}
     </div>)}
     {!p.filteredIncidents.length && <div className="table-row incident-grid-row empty-row"><span>Sin resultados para esta búsqueda o filtros.</span></div>}

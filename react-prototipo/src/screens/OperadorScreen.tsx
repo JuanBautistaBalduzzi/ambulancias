@@ -18,7 +18,7 @@ export function OperadorScreen({ model: m, connectionState = 'connected' }: Oper
       <div className="card panel operator-incidents-panel">
         <div className="section-head"><h3>Incidentes asignados y por asignar</h3><div className="section-head-actions">{!m.ambulancePanelOpen && <button className="action" onClick={() => m.setAmbulancePanelOpen(true)}>Mostrar ambulancias</button>}<span className="badge">Tabla</span></div></div>
         <IncidentFilters operatorFilters={m.operatorFilters} setOperatorFilters={m.setOperatorFilters} incidentSearch={m.incidentSearch} setIncidentSearch={m.setIncidentSearch} />
-        <IncidentTable {...m} />
+        <IncidentTable {...m} ambulances={m.ambulances} />
       </div>
       {m.ambulancePanelOpen && <AmbulanceSidebar {...m} />}
     </div>}
