@@ -1064,8 +1064,7 @@ summary {
   min-height: 520px;
 }
 .big-map-panel .live-map-container {
-  flex: 1;
-  min-height: 460px;
+  height: 460px;
 }
 .resource-row {
   display: grid;
@@ -2633,8 +2632,7 @@ summary::-webkit-details-marker {
 
 .live-map-container {
   position: relative;
-  height: 100%;
-  min-height: 300px;
+  height: 400px;
   width: 100%;
   border-radius: 8px;
   overflow: hidden;
