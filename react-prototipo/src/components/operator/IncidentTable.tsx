@@ -4,6 +4,7 @@ import type { Ambulance } from '../../domain/types';
 import type { DispatchModel } from '../../hooks/useDispatch';
 import type { UnitPositionResponse } from '../../api/client';
 import { haversineKm, computeEtaMin } from '../../api/mapUtils';
+import { shareCase } from '../../utils/shareCase';
 
 export type IncidentTableProps = Pick<DispatchModel,
   'filteredIncidents' | 'incidentSort' | 'toggleIncidentSort' | 'expandedIncidentId' |
@@ -47,6 +48,7 @@ export function IncidentTable(p: IncidentTableProps) {
       <span className="cell-truncate">{incident.barrio}</span><span>{incident.ambulance !== 'Sin asignar' ? unitName(incident.ambulance) : '—'}</span><span>{incident.delay}m</span>
       <span className="incident-status-cell">
         <span className={`pill ${incidentStatusClass(incident.state)}`}>{incident.state}</span>
+        {incident.state === 'Finalizado' && <button type="button" className="icon-action share-btn" aria-label={`Compartir caso ${incident.nro}`} title="Compartir por WhatsApp" onClick={(event) => { event.stopPropagation(); shareCase(incident, p.ambulances); }}>📤</button>}
         <button type="button" className="icon-action incident-menu-trigger" aria-label={`Cambiar estado del incidente ${incident.nro}`} title="Cambiar estado"
           onClick={(event) => { event.stopPropagation(); p.setIncidentMenuId((current) => current === incident.id ? null : incident.id); }}
           onDoubleClick={(event) => event.stopPropagation()}>⋮</button>
