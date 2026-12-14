@@ -53,13 +53,11 @@ export async function shareCase(incident: OperatorIncident, ambulances: Ambulanc
     if (navigator.canShare && navigator.canShare({ files: [file] })) {
       await navigator.share({ files: [file], title: `Caso ${incident.nro}`, text: textSummary });
     } else {
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `caso-${incident.nro}.png`;
-      a.click();
-      URL.revokeObjectURL(url);
-      window.open(`https://wa.me/?text=${encodeURIComponent(textSummary)}`, '_blank');
+      try {
+        await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+      } catch {}
+      window.open('https://web.whatsapp.com/', '_blank');
+      alert('La imagen del caso se copió al portapapeles. Pegala en WhatsApp con Ctrl+V (o Cmd+V en Mac).');
     }
   } finally {
     document.body.removeChild(node);
