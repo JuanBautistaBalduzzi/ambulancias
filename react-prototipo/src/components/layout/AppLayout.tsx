@@ -17,7 +17,7 @@ export interface HeaderTab { id: string; label: string; active: boolean; onSelec
 interface AppLayoutProps { theme: Theme; onToggleTheme: () => void; tabs: HeaderTab[]; children: ReactNode }
 
 export function AppLayout({ theme, onToggleTheme, tabs, children }: AppLayoutProps) {
-  const [sidebarOpen, setSidebarOpen] = useState(true);
+  const [sidebarOpen, setSidebarOpen] = useState(false);
   return <div className="app-shell">
     <CHeader position="sticky" className="app-header">
       <CContainer fluid className="app-header-inner">

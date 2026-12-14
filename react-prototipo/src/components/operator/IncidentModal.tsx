@@ -68,6 +68,7 @@ export function IncidentModal({ incident: i, ambulances, selectedAmbulanceId, re
     ['Hora de llegada', i.horaLlegada], ['Hora de finalización', i.horaFinalizacion],
     ['Tiempo de atención', i.tiempoAtencion],
   ];
+  const assignedUnit = ambulances.find((a) => a.id === i.ambulance)?.name ?? i.ambulance;
   const getAmbulanceEta = (ambulanceId: string, fallback: string): string => {
     const pos = unitPositions.find((p) => p.ambulanceId === Number(ambulanceId));
     if (pos && incidentLoc) {
@@ -83,7 +84,7 @@ export function IncidentModal({ incident: i, ambulances, selectedAmbulanceId, re
         <div className="assignment-box"><strong>{i.title}</strong><span>{i.sexo === 'F' ? 'Femenino' : 'Masculino'} · {i.edad} · <span className={`pill ${triagePillClass(i.triageColor)}`}>Triage {i.triageColor}</span></span></div>
         <div className="mini-table">{details.map(([label, value]) => <div key={label}>{label} <strong>{value}</strong></div>)}</div>
         <div className="subtle-label">Asignación</div>
-        {closed ? <div className="assignment-box"><strong>Caso {i.state.toLowerCase()}</strong><span>La unidad {i.ambulance} ya no tiene este incidente en su cola.</span>{i.medicoAsignado && <span>Médico: {i.medicoAsignado}</span>}{i.tiempoAtencion && <span>Tiempo de atención: {i.tiempoAtencion}</span>}</div>
+        {closed ? <div className="assignment-box"><strong>Caso {i.state.toLowerCase()}</strong><span>La unidad {assignedUnit} ya no tiene este incidente en su cola.</span>{i.medicoAsignado && <span>Médico: {i.medicoAsignado}</span>}{i.tiempoAtencion && <span>Tiempo de atención: {i.tiempoAtencion}</span>}</div>
           : i.state === 'Pendiente' || reassigning ? <>
             <div className="ambulance-list">{ambulances.filter((ambulance) => ambulance.state !== 'Fuera de servicio').slice().sort((a, b) => Number(b.id === i.ambulance) - Number(a.id === i.ambulance)).map((ambulance) => <button key={ambulance.id} className={selectedAmbulanceId === ambulance.id ? 'ambulance-option active' : 'ambulance-option'} onClick={() => onSelectAmbulance(ambulance.id)}>
               <div className="ambulance-option-main"><strong>{ambulance.name}</strong><span>{ambulance.zone} · {ambulance.state} · ETA {selectedAmbulanceId === ambulance.id && etaMin != null ? `${etaMin} min (ruta)` : getAmbulanceEta(ambulance.id, ambulance.eta)}</span></div>
@@ -91,7 +92,7 @@ export function IncidentModal({ incident: i, ambulances, selectedAmbulanceId, re
             </button>)}</div>
             <div className="button-row assignment-actions"><button className="action primary" onClick={onConfirmAssignment}>Asignar elegida</button>{i.state !== 'Pendiente' && <button className="action" onClick={() => onReassigningChange(false)}>Cancelar cambio</button>}</div>
           </> : <>
-            <div className="assignment-box"><strong>Móvil asignado: {i.ambulance}</strong><span>Estado {i.state}</span></div>
+            <div className="assignment-box"><strong>Móvil asignado: {assignedUnit}</strong><span>Estado {i.state}{etaMin != null && ` · ETA ${etaMin} min`}</span></div>
             <div className="button-row assignment-actions"><button className="action" onClick={() => onReassigningChange(true)}>Reasignar móvil</button>{i.state === 'Asignado' && <button className="action primary" onClick={onMarkEnRoute}>Marcar en camino</button>}{i.state === 'En camino' && <button className="action primary" onClick={() => onSetState('En domicilio')}>Marcar en domicilio</button>}{i.state === 'En domicilio' && <><button className="action primary" onClick={() => onSetState('En servicio')}>Marcar en servicio</button><button className="action danger" onClick={() => onSetState('Finalizado')}>Finalizar</button></>}{i.state === 'En servicio' && <button className="action danger" onClick={() => onSetState('Finalizado')}>Finalizar</button>}</div>
           </>}
         {trace && trace.transitions.length > 0 && <>
