@@ -2,15 +2,24 @@ import { incidentColumns } from '../../data/dispatch';
 import { incidentStatusClass, triagePillClass } from '../../domain/presentation';
 import type { Ambulance } from '../../domain/types';
 import type { DispatchModel } from '../../hooks/useDispatch';
+import type { UnitPositionResponse } from '../../api/client';
+import { haversineKm, computeEtaMin } from '../../api/mapUtils';
 
 export type IncidentTableProps = Pick<DispatchModel,
   'filteredIncidents' | 'incidentSort' | 'toggleIncidentSort' | 'expandedIncidentId' |
   'dragOverIncidentId' | 'incidentMenuId' | 'toggleRowExpand' | 'openCaseModal' |
   'draggedAmbulanceId' | 'setDragOverIncidentId' | 'assignAmbulanceToIncident' |
-  'setDraggedAmbulanceId' | 'setIncidentMenuId' | 'setIncidentState'> & { ambulances: Ambulance[] };
+  'setDraggedAmbulanceId' | 'setIncidentMenuId' | 'setIncidentState'> & { ambulances: Ambulance[]; unitPositions: UnitPositionResponse[] };
 
 export function IncidentTable(p: IncidentTableProps) {
   const unitName = (id: string) => p.ambulances.find((a) => a.id === id)?.name ?? id;
+  const computeEta = (incident: typeof p.filteredIncidents[number]): string => {
+    if (incident.ambulance === 'Sin asignar' || incident.lat == null || incident.lng == null) return '—';
+    const pos = p.unitPositions.find((pp) => pp.ambulanceId === Number(incident.ambulance));
+    if (!pos) return '—';
+    const dist = haversineKm(pos.latitude, pos.longitude, incident.lat, incident.lng);
+    return `${computeEtaMin(dist)} min`;
+  };
   return <div className="table operator-table">
     <div className="table-head incident-grid-head">
       {incidentColumns.map((column) => <button type="button" key={column.key}
@@ -48,7 +57,7 @@ export function IncidentTable(p: IncidentTableProps) {
       {incident.id === p.expandedIncidentId && <div className="incident-expanded-details">
         <span><strong>Paciente:</strong> {incident.patient}</span><span><strong>Zona:</strong> {incident.zone} · {incident.barrio}</span>
         <span><strong>Triage:</strong> {incident.triageColor}</span><span><strong>Unidad asignada:</strong> {incident.ambulance !== 'Sin asignar' ? unitName(incident.ambulance) : 'Sin asignar'}</span>
-        <span><strong>Demora:</strong> {incident.delay} min</span><span><strong>Observación:</strong> {incident.note || 'Sin observaciones'}</span>
+        <span><strong>ETA:</strong> {computeEta(incident)}</span><span><strong>Observación:</strong> {incident.note || 'Sin observaciones'}</span>
       </div>}
     </div>)}
     {!p.filteredIncidents.length && <div className="table-row incident-grid-row empty-row"><span>Sin resultados para esta búsqueda o filtros.</span></div>}
