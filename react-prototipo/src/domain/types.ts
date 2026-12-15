@@ -1,7 +1,7 @@
 export type Theme = 'light' | 'dark';
 export type LoadStep = 1 | 2 | 3 | 4 | 5;
 export type LoadTab = 'casos' | 'guardia' | 'recursos';
-export type ServiceMode = 'Emergencia' | 'Traslado';
+export type ServiceMode = 'Emergencia' | 'Traslado' | 'Evento';
 export type TransportType = 'Camilla' | 'Sentado' | 'Silla de ruedas';
 export type Complejidad = 'Común sin médico' | 'Común con médico' | 'UTIM' | 'UTIM respirado' | 'Común pediátrica' | 'UTIM pediátrica' | 'Común neonatal' | 'UTIM neonatal';
 export type TriageLevel = 'Rojo fuerte' | 'Rojo suave' | 'Violeta' | 'Amarillo' | 'Celeste' | 'Verde' | 'Negro';
@@ -25,11 +25,12 @@ export interface LoadDraft {
   needsReturn: boolean; transportType: TransportType | ''; complejidad: Complejidad | ''; address: string; crossStreet1: string; crossStreet2: string;
   neighborhood: string; zone: string; age: string; sex: string; lat: number | null; lng: number | null;
   copago: string;
+  eventType: string; eventStart: string; eventHours: string;
 }
 export interface OperatorIncident {
   id: string; nro: string; patient: string; dni: string; title: string; domicilio: string;
   edad: string; barrio: string; zone: string;
-  category: 'Emergencia' | 'Traslado' | 'Programado';
+  category: 'Emergencia' | 'Traslado' | 'Programado' | 'Evento';
   delay: number; ambulance: string; eta: string;
   state: 'Pendiente' | 'Asignado' | 'En camino' | 'En domicilio' | 'En servicio' | 'Finalizado' | 'Cancelado';
   note: string; sexo: 'F' | 'M'; triageColor: TriageLevel; obraSocial: string;

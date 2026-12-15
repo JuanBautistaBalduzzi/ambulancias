@@ -154,6 +154,7 @@ const CATEGORY_MAP: Record<string, string> = {
   EMERGENCIA: 'Emergencia',
   TRASLADO: 'Traslado',
   PROGRAMADO: 'Programado',
+  EVENTO: 'Evento',
 };
 
 export const STATE_TO_API: Record<string, string> = Object.fromEntries(
@@ -287,7 +288,7 @@ const TRIAGE_TO_API: Record<string, string> = {
   'Amarillo': 'AMARILLO', 'Celeste': 'CELESTE', 'Verde': 'VERDE', 'Negro': 'NEGRO',
 };
 const MODE_TO_API: Record<string, string> = {
-  Emergencia: 'EMERGENCIA', Traslado: 'TRASLADO',
+  Emergencia: 'EMERGENCIA', Traslado: 'TRASLADO', Evento: 'EVENTO',
 };
 const TRANSPORT_TYPE_MAP: Record<string, string> = {
   CAMILLA: 'Camilla', SENTADO: 'Sentado', SILLA_DE_RUEDAS: 'Silla de ruedas',

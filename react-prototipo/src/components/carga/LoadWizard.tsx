@@ -140,6 +140,7 @@ export function LoadWizard({ step, draft, selectedPatient, matchingPatients, pat
     if (s === 1 && !selectedPatient && (!draft.fullName.trim() || !draft.dni.trim())) return 'Completá nombre y DNI del paciente, o seleccioná uno de la búsqueda.';
     if (s === 3 && !draft.address.trim()) return 'Ingresá la dirección del incidente.';
     if (s === 4 && draft.mode === 'Traslado' && !draft.complejidad) return 'Seleccioná la complejidad del traslado.';
+    if (s === 4 && draft.mode === 'Evento' && !draft.eventType.trim()) return 'Ingresá el tipo de evento.';
     return '';
   };
   const advance = () => { const err = validateStep(step); if (err) { setStepError(err); return; } setStepError(''); onStepChange((step + 1) as LoadStep); };
@@ -208,7 +209,7 @@ export function LoadWizard({ step, draft, selectedPatient, matchingPatients, pat
       </div>}
       {step === 4 && <div className="wizard-full-width">
         <div className="card panel wizard-panel"><div className="subtle-label">Tipo de caso</div>
-          <div className="mode-switch"><button className={draft.mode === 'Emergencia' ? 'mode-chip active' : 'mode-chip'} onClick={() => onDraftChange({ mode: 'Emergencia', triageLevel: draft.triageLevel === 'Celeste' ? 'Amarillo' : draft.triageLevel })}>Emergencia</button><button className={draft.mode === 'Traslado' ? 'mode-chip active' : 'mode-chip'} onClick={() => onDraftChange({ mode: 'Traslado', triageLevel: 'Celeste' })}>Traslado</button></div>
+          <div className="mode-switch"><button className={draft.mode === 'Emergencia' ? 'mode-chip active' : 'mode-chip'} onClick={() => onDraftChange({ mode: 'Emergencia', triageLevel: draft.triageLevel === 'Celeste' ? 'Amarillo' : draft.triageLevel })}>Emergencia</button><button className={draft.mode === 'Traslado' ? 'mode-chip active' : 'mode-chip'} onClick={() => onDraftChange({ mode: 'Traslado', triageLevel: 'Celeste' })}>Traslado</button><button className={draft.mode === 'Evento' ? 'mode-chip active' : 'mode-chip'} onClick={() => onDraftChange({ mode: 'Evento', triageLevel: 'Verde' })}>Evento</button></div>
           {draft.mode === 'Emergencia' ? <div className="wizard-triage-grid">
             <div className="field-row"><label>Nivel de triage</label>
               <div className="triage-color-row">{TRIAGE_COLORS.map(({ level, color }) => (
@@ -223,7 +224,7 @@ export function LoadWizard({ step, draft, selectedPatient, matchingPatients, pat
             {triageSuggestion && <div className="callout triage-suggestion" style={{ borderLeftColor: triageSuggestion.color }}><strong>Sugerencia: {triageSuggestion.label}</strong><span>{triageSuggestion.reason}</span></div>}
             <div className="chips-wrap compact-wrap">{symptoms.map((symptom) => <button key={symptom} className={selectedSymptoms.includes(symptom) ? 'symptom active' : 'symptom'} onClick={() => onSymptomsChange((current) => current.includes(symptom) ? current.filter((item) => item !== symptom) : [...current, symptom])}>{symptom}</button>)}</div>
             <div className="field-row"><label>Motivo / observación</label><textarea className="form-input text-area" value={draft.triageNote} onChange={(event) => onDraftChange({ triageNote: event.currentTarget.value })} /></div>
-          </div> : <div className="wizard-triage-grid">
+          </div> : draft.mode === 'Traslado' ? <div className="wizard-triage-grid">
             <div className="callout">Traslado programado: triage celeste asignado automáticamente.</div>
             <div className="field-row"><label>Complejidad</label>
               <div className="chips-wrap compact-wrap">{COMPLEJIDAD_OPTIONS.map((c) => (
@@ -240,13 +241,26 @@ export function LoadWizard({ step, draft, selectedPatient, matchingPatients, pat
             <div className="field-row"><label>Fecha / hora</label><input className="form-input" value={draft.schedule} onChange={(event) => onDraftChange({ schedule: event.currentTarget.value })} /></div>
             <label className="toggle-row"><input type="checkbox" checked={draft.needsReturn} onChange={(event) => onDraftChange({ needsReturn: event.currentTarget.checked })} /><span>Necesita vuelta</span></label>
             <div className="callout">{draft.needsReturn ? 'Incluye ida y vuelta.' : 'Solo ida programada.'}</div>
+          </div> : <div className="wizard-triage-grid">
+            <div className="callout">Cobertura de evento: la ambulancia se estaciona en el lugar durante el evento.</div>
+            <div className="field-row"><label>Tipo de evento</label><input className="form-input" value={draft.eventType} onChange={(event) => onDraftChange({ eventType: event.currentTarget.value })} placeholder="Ej: Partido de fútbol, Concierto, Maratón" /></div>
+            <div className="field-row"><label>Inicio del evento</label><input type="datetime-local" className="form-input" value={draft.eventStart} onChange={(event) => onDraftChange({ eventStart: event.currentTarget.value })} /></div>
+            <div className="field-row"><label>Duración (horas)</label><input type="number" min="1" step="0.5" className="form-input" value={draft.eventHours} onChange={(event) => onDraftChange({ eventHours: event.currentTarget.value })} placeholder="Ej: 3" /></div>
+            <div className="field-row"><label>Nivel de triage</label>
+              <div className="triage-color-row">{TRIAGE_COLORS.map(({ level, color }) => (
+                <button key={level} className={draft.triageLevel === level ? 'triage-tag active' : 'triage-tag'} style={{ borderColor: color, backgroundColor: draft.triageLevel === level ? color : 'transparent', color: draft.triageLevel === level ? '#fff' : color }} onClick={() => onDraftChange({ triageLevel: level })}>{level}</button>
+              ))}</div>
+            </div>
+            <div className="callout">{draft.triageLevel}: {triageLegend[draft.triageLevel]}</div>
+            <div className="field-row"><label>Observación</label><textarea className="form-input text-area" value={draft.triageNote} onChange={(event) => onDraftChange({ triageNote: event.currentTarget.value })} /></div>
           </div>}
         </div>
       </div>}
       {step === 5 && <div className="wizard-grid">
         <div className="card panel wizard-panel"><div className="subtle-label">Revisión</div><div className="preview-box review-box">
-          <div className="preview-row"><span>Paciente</span><strong>{draft.fullName || 'Pendiente'}</strong></div><div className="preview-row"><span>DNI</span><strong>{draft.dni || 'Pendiente'}</strong></div><div className="preview-row"><span>Obra social</span><strong>{draft.obraSocial || 'Pendiente'}</strong></div><div className="preview-row"><span>Afiliado / plan</span><strong>{draft.afiliado || 'Pendiente'} · {draft.plan || 'Pendiente'}</strong></div><div className="preview-row"><span>Copago</span><strong>${draft.copago || '0'}</strong></div><div className="preview-row"><span>Dirección</span><strong>{draft.address || 'Pendiente'}{draft.crossStreet1 ? ` (entre ${draft.crossStreet1} y ${draft.crossStreet2})` : ''}</strong></div>          <div className="preview-row"><span>Modo</span><strong>{draft.mode}</strong></div><div className="preview-row"><span>Detalle</span><strong>{draft.mode === 'Emergencia' ? `Triage ${draft.triageLevel}` : `Traslado a ${draft.hospital || '—'}`}</strong></div>
+          <div className="preview-row"><span>Paciente</span><strong>{draft.fullName || 'Pendiente'}</strong></div><div className="preview-row"><span>DNI</span><strong>{draft.dni || 'Pendiente'}</strong></div><div className="preview-row"><span>Obra social</span><strong>{draft.obraSocial || 'Pendiente'}</strong></div><div className="preview-row"><span>Afiliado / plan</span><strong>{draft.afiliado || 'Pendiente'} · {draft.plan || 'Pendiente'}</strong></div><div className="preview-row"><span>Copago</span><strong>${draft.copago || '0'}</strong></div><div className="preview-row"><span>Dirección</span><strong>{draft.address || 'Pendiente'}{draft.crossStreet1 ? ` (entre ${draft.crossStreet1} y ${draft.crossStreet2})` : ''}</strong></div>          <div className="preview-row"><span>Modo</span><strong>{draft.mode}</strong></div><div className="preview-row"><span>Detalle</span><strong>{draft.mode === 'Emergencia' ? `Triage ${draft.triageLevel}` : draft.mode === 'Traslado' ? `Traslado a ${draft.hospital || '—'}` : `Evento: ${draft.eventType || '—'}`}</strong></div>
           {draft.mode === 'Traslado' && <><div className="preview-row"><span>Complejidad</span><strong>{draft.complejidad || '—'}</strong></div><div className="preview-row"><span>Transporte</span><strong>{draft.transportType || (draft.complejidad && draft.complejidad !== 'Común sin médico' ? 'Camilla' : '—')}</strong></div><div className="preview-row"><span>Vuelta</span><strong>{draft.needsReturn ? 'Sí' : 'No'}</strong></div></>}
+          {draft.mode === 'Evento' && <><div className="preview-row"><span>Tipo de evento</span><strong>{draft.eventType || '—'}</strong></div><div className="preview-row"><span>Inicio</span><strong>{draft.eventStart || '—'}</strong></div><div className="preview-row"><span>Duración</span><strong>{draft.eventHours ? `${draft.eventHours} hs` : '—'}</strong></div><div className="preview-row"><span>Triage</span><strong>{draft.triageLevel}</strong></div></>}
         </div></div>
         <div className="card panel wizard-panel"><div className="subtle-label">Confirmación</div><div className="callout">{selectedPatient ? 'Paciente registrado: se guarda el caso.' : 'Paciente nuevo: se da de alta y se guarda el caso.'}</div>{saveError && <div className="callout" style={{ borderColor: '#e74c3c', color: '#c0392b' }}>{saveError}</div>}<div className="button-row"><button className="action primary" onClick={onSave} disabled={saving}>{saving ? 'Guardando...' : 'Guardar caso'}</button><button className="action" onClick={() => onStepChange(1)}>Volver a editar</button></div></div>
       </div>}

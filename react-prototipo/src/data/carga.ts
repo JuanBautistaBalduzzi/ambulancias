@@ -11,6 +11,7 @@ export const initialLoadDraft = (): LoadDraft => ({
   hospital: '', schedule: '', needsReturn: false, transportType: '', complejidad: '',
   address: '', crossStreet1: '', crossStreet2: '', neighborhood: '', zone: '', age: '', sex: '', lat: null, lng: null,
   copago: '0',
+  eventType: '', eventStart: '', eventHours: '',
 });
 export const recentCasesSeed: RecentCase[] = [];
 export const symptoms = [

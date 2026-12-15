@@ -5,7 +5,7 @@ import { ModalBackdrop } from '../shared/ModalBackdrop';
 import { apiGet, STATE_MAP, type IncidentTraceResponse } from '../../api/client';
 import { useUnitPositions } from '../../hooks/useUnitPositions';
 import { LiveMap } from '../shared/LiveMap';
-import { geocode, haversineKm, computeEtaMin } from '../../api/mapUtils';
+import { haversineKm, computeEtaMin } from '../../api/mapUtils';
 
 function formatDuration(seconds: number | null): string {
   if (seconds == null) return '—';
@@ -44,11 +44,8 @@ export function IncidentModal({ incident: i, ambulances, selectedAmbulanceId, re
   useEffect(() => {
     if (i.lat != null && i.lng != null) {
       setIncidentLoc({ lat: i.lat, lng: i.lng });
-    } else if (i.domicilio) {
-      geocode(`${i.domicilio}, ${i.barrio}, Buenos Aires, Argentina`)
-        .then((r) => { if (r) setIncidentLoc(r); });
     }
-  }, [i.lat, i.lng, i.domicilio, i.barrio]);
+  }, [i.lat, i.lng]);
 
   useEffect(() => {
     if (i.id) {
@@ -93,7 +90,7 @@ export function IncidentModal({ incident: i, ambulances, selectedAmbulanceId, re
             <div className="button-row assignment-actions"><button className="action primary" onClick={onConfirmAssignment}>Asignar elegida</button>{i.state !== 'Pendiente' && <button className="action" onClick={() => onReassigningChange(false)}>Cancelar cambio</button>}</div>
           </> : <>
             <div className="assignment-box"><strong>Móvil asignado: {assignedUnit}</strong><span>Estado {i.state}{etaMin != null && ` · ETA ${etaMin} min`}</span></div>
-            <div className="button-row assignment-actions"><button className="action" onClick={() => onReassigningChange(true)}>Reasignar móvil</button>{i.state === 'Asignado' && <button className="action primary" onClick={onMarkEnRoute}>Marcar en camino</button>}{i.state === 'En camino' && <button className="action primary" onClick={() => onSetState('En domicilio')}>Marcar en domicilio</button>}{i.state === 'En domicilio' && <><button className="action primary" onClick={() => onSetState('En servicio')}>Marcar en servicio</button><button className="action danger" onClick={() => onSetState('Finalizado')}>Finalizar</button></>}{i.state === 'En servicio' && <button className="action danger" onClick={() => onSetState('Finalizado')}>Finalizar</button>}</div>
+            <div className="button-row assignment-actions"><button className="action" onClick={() => onReassigningChange(true)}>Reasignar móvil</button>{i.state === 'Asignado' && <button className="action primary" onClick={onMarkEnRoute}>Marcar en camino</button>}{i.state === 'En camino' && <button className="action primary" onClick={() => onSetState('En domicilio')}>Marcar en domicilio</button>}{i.state === 'En domicilio' && <>{i.category !== 'Evento' && <button className="action primary" onClick={() => onSetState('En servicio')}>Marcar en servicio</button>}<button className="action danger" onClick={() => onSetState('Finalizado')}>Finalizar</button></>}{i.state === 'En servicio' && <button className="action danger" onClick={() => onSetState('Finalizado')}>Finalizar</button>}</div>
           </>}
         {trace && trace.transitions.length > 0 && <>
           <div className="subtle-label">Trazado de estados</div>

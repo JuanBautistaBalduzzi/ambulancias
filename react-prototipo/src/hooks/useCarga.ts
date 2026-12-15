@@ -57,7 +57,7 @@ export function useCarga(dispatch: Pick<DispatchModel, 'addAmbulance' | 'applyGu
           return {
             id: inc.nro, time: r.createdAt ? new Date(r.createdAt).toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' }) : '',
             patient: inc.patient, dni: r.patientDni ?? '', obraSocial: inc.obraSocial,
-            afiliado: inc.afiliado, plan: inc.plan, mode: inc.category === 'Traslado' ? 'Traslado' : 'Emergencia',
+            afiliado: inc.afiliado, plan: inc.plan,           mode: inc.category === 'Traslado' ? 'Traslado' : inc.category === 'Evento' ? 'Evento' : 'Emergencia',
             detail: `Triage ${inc.triageColor}`, status: inc.state,
           };
         }));
@@ -123,6 +123,9 @@ export function useCarga(dispatch: Pick<DispatchModel, 'addAmbulance' | 'applyGu
         latitude: loadDraft.lat ?? null,
         longitude: loadDraft.lng ?? null,
         note: selectedSymptoms.length ? `Síntomas: ${selectedSymptoms.join(', ')}` : null,
+        eventType: loadDraft.mode === 'Evento' ? (loadDraft.eventType || null) : null,
+        eventStart: loadDraft.mode === 'Evento' && loadDraft.eventStart ? new Date(loadDraft.eventStart).toISOString() : null,
+        eventHours: loadDraft.mode === 'Evento' && loadDraft.eventHours ? Number(loadDraft.eventHours) : null,
       });
       apiGet<IncidentResponse[]>('/incidents')
         .then((list) => {
@@ -131,7 +134,7 @@ export function useCarga(dispatch: Pick<DispatchModel, 'addAmbulance' | 'applyGu
             return {
               id: inc.nro, time: r.createdAt ? new Date(r.createdAt).toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' }) : '',
               patient: inc.patient, dni: r.patientDni ?? '', obraSocial: inc.obraSocial,
-              afiliado: inc.afiliado, plan: inc.plan, mode: inc.category === 'Traslado' ? 'Traslado' : 'Emergencia',
+              afiliado: inc.afiliado, plan: inc.plan,           mode: inc.category === 'Traslado' ? 'Traslado' : inc.category === 'Evento' ? 'Evento' : 'Emergencia',
               detail: `Triage ${inc.triageColor}`, status: inc.state,
             };
           }));
