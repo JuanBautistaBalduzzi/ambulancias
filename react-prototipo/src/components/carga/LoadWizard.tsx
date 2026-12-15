@@ -238,7 +238,7 @@ export function LoadWizard({ step, draft, selectedPatient, matchingPatients, pat
             </div>}
             {draft.complejidad && draft.complejidad !== 'Común sin médico' && <div className="callout">Transporte en camilla.</div>}
             <div className="field-row"><label>Hospital destino</label><input className="form-input" value={draft.hospital} onChange={(event) => onDraftChange({ hospital: event.currentTarget.value })} /></div>
-            <div className="field-row"><label>Fecha / hora</label><input className="form-input" value={draft.schedule} onChange={(event) => onDraftChange({ schedule: event.currentTarget.value })} /></div>
+            <div className="field-row"><label>Fecha / hora</label><input type="datetime-local" className="form-input" value={draft.schedule} onChange={(event) => onDraftChange({ schedule: event.currentTarget.value })} /></div>
             <label className="toggle-row"><input type="checkbox" checked={draft.needsReturn} onChange={(event) => onDraftChange({ needsReturn: event.currentTarget.checked })} /><span>Necesita vuelta</span></label>
             <div className="callout">{draft.needsReturn ? 'Incluye ida y vuelta.' : 'Solo ida programada.'}</div>
           </div> : <div className="wizard-triage-grid">
