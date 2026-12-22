@@ -66,14 +66,29 @@ export function IncidentModal({ incident: i, ambulances, selectedAmbulanceId, re
     ['Tiempo de atención', i.tiempoAtencion],
   ];
   const assignedUnit = ambulances.find((a) => a.id === i.ambulance)?.name ?? i.ambulance;
-  const getAmbulanceEta = (ambulanceId: string, fallback: string): string => {
+  const etaMinutesFor = (ambulanceId: string): number | null => {
     const pos = unitPositions.find((p) => p.ambulanceId === Number(ambulanceId));
     if (pos && incidentLoc) {
-      const dist = haversineKm(pos.latitude, pos.longitude, incidentLoc.lat, incidentLoc.lng);
-      return `${computeEtaMin(dist)} min`;
+      return computeEtaMin(haversineKm(pos.latitude, pos.longitude, incidentLoc.lat, incidentLoc.lng));
     }
-    return fallback;
+    return null;
   };
+  const getAmbulanceEta = (ambulanceId: string, fallback: string): string => {
+    const eta = etaMinutesFor(ambulanceId);
+    return eta != null ? `${eta} min` : fallback;
+  };
+  const assigning = i.state === 'Pendiente' || reassigning;
+  const ambulanceOptions = ambulances
+    .filter((a) => a.state !== 'Fuera de servicio')
+    .map((a) => ({ amb: a, eta: etaMinutesFor(a.id) }))
+    .sort((x, y) => (x.eta ?? Number.POSITIVE_INFINITY) - (y.eta ?? Number.POSITIVE_INFINITY) || x.amb.name.localeCompare(y.amb.name));
+  const suggestedId = ambulanceOptions[0]?.amb.id ?? '';
+  const [userPicked, setUserPicked] = useState(false);
+  useEffect(() => {
+    if (assigning && !userPicked && suggestedId && selectedAmbulanceId !== suggestedId) {
+      onSelectAmbulance(suggestedId);
+    }
+  }, [assigning, userPicked, suggestedId, selectedAmbulanceId, onSelectAmbulance]);
 
   return <ModalBackdrop title={`Incidente ${i.nro}`} badge={i.category} description="Toda la info del caso arriba; abajo, el mapa y la asignación del móvil." onClose={onClose}>
     <div className="assignment-modal-grid">
@@ -83,9 +98,9 @@ export function IncidentModal({ incident: i, ambulances, selectedAmbulanceId, re
         <div className="subtle-label">Asignación</div>
         {closed ? <div className="assignment-box"><strong>Caso {i.state.toLowerCase()}</strong><span>La unidad {assignedUnit} ya no tiene este incidente en su cola.</span>{i.medicoAsignado && <span>Médico: {i.medicoAsignado}</span>}{i.tiempoAtencion && <span>Tiempo de atención: {i.tiempoAtencion}</span>}</div>
           : i.state === 'Pendiente' || reassigning ? <>
-            <div className="ambulance-list">{ambulances.filter((ambulance) => ambulance.state !== 'Fuera de servicio').slice().sort((a, b) => Number(b.id === i.ambulance) - Number(a.id === i.ambulance)).map((ambulance) => <button key={ambulance.id} className={selectedAmbulanceId === ambulance.id ? 'ambulance-option active' : 'ambulance-option'} onClick={() => onSelectAmbulance(ambulance.id)}>
-              <div className="ambulance-option-main"><strong>{ambulance.name}</strong><span>{ambulance.zone} · {ambulance.state} · ETA {selectedAmbulanceId === ambulance.id && etaMin != null ? `${etaMin} min (ruta)` : getAmbulanceEta(ambulance.id, ambulance.eta)}</span></div>
-              <div className="ambulance-option-side">{ambulance.id === i.ambulance && <span className="pill blue">Sugerida</span>}{selectedAmbulanceId === ambulance.id && <span className="pill ok">Elegida</span>}</div>
+            <div className="ambulance-list">{ambulanceOptions.map(({ amb: ambulance }) => <button key={ambulance.id} className={selectedAmbulanceId === ambulance.id ? 'ambulance-option active' : 'ambulance-option'} onClick={() => { setUserPicked(true); onSelectAmbulance(ambulance.id); }}>
+              <div className="ambulance-option-main"><strong>{ambulance.name}</strong><span>{ambulance.zone} · {ambulance.state} · ETA {getAmbulanceEta(ambulance.id, ambulance.eta)}</span></div>
+              <div className="ambulance-option-side">{ambulance.id === suggestedId && <span className="pill blue">Sugerida</span>}{selectedAmbulanceId === ambulance.id && <span className="pill ok">Elegida</span>}</div>
             </button>)}</div>
             <div className="button-row assignment-actions"><button className="action primary" onClick={onConfirmAssignment}>Asignar elegida</button>{i.state !== 'Pendiente' && <button className="action" onClick={() => onReassigningChange(false)}>Cancelar cambio</button>}</div>
           </> : <>
